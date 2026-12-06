@@ -28,8 +28,10 @@ https://www.madeinquebradadiscos.com.br/discos-de-vinil/?sort_by=created-descend
 https://www.madeinquebradadiscos.com.br/discos-de-vinil/page/2/?sort_by=created-descending
 
 # Estante Virtual — busca "lp vinil", últimos cadastrados (2 primeiras páginas)
-https://www.estantevirtual.com.br/busca?q=lp%20vinil&sort=new-releases
-https://www.estantevirtual.com.br/busca?q=lp%20vinil&sort=new-releases&page=2
+# Estante Virtual: pausada em 06/12/2026 — a proteção anti-robô do site passou a
+# bloquear o buscador ("Access Denied"). Para testar de novo, tire o # das linhas abaixo.
+# https://www.estantevirtual.com.br/busca?q=lp%20vinil&sort=new-releases
+# https://www.estantevirtual.com.br/busca?q=lp%20vinil&sort=new-releases&page=2
 
 # Sebo do Vinil — catálogo, mais recentes primeiro
 # (a página carrega mais itens ao rolar; o buscador pega os ~48 mais recentes)
