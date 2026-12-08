@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dig Dig Dig!</title>
+<script>
+  // aplica o tema escolhido antes de pintar a página, para não piscar
+  try { const t = localStorage.getItem("digdigdig.tema"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317312f'/%3E%3Ccircle cx='24' cy='24' r='14' fill='%23fff'/%3E%3Ccircle cx='24' cy='24' r='4' fill='%2317312f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap" rel="stylesheet">
+<style>
+/* Dig Dig Dig! — no design system do FootyLogos: DM Sans, verde-escuro sobre
+   cinza-esverdeado, painéis brancos com borda fina, cantos retos e rótulos
+   pequenos em maiúsculas. */
+:root {
+  --bg: #f4f6f5;
+  --panel: #ffffff;
+  --ink: #17312f;
+  --mut: #53605c;
+  --eyebrow: #6e817a;
+  --line: #d9dfdc;
+  --bar: #eef1ef;
+  /* um tom por site, para separar as seções no scroll */
+  --tom-0: #eaf2ed; --tom-1: #f3efe4; --tom-2: #e9eef5;
+  --tom-3: #f4ebe8; --tom-4: #f0f1e2; --tom-5: #e7edee;
+  --tag-bg: #e8eeeb;
+  --tag-ink: #17312f;
+  --accent: #17312f;
+  --on-accent: #ffffff;
+  --dig: rgb(22, 19, 15);
+  --on-dig: #ffffff;
+  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+/* Escuro: segue o sistema, a menos que o botão de tema tenha escolhido outro */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1413;
+    --panel: #131d1c;
+    --ink: #e3ebe8;
+    --mut: #9aaba5;
+    --eyebrow: #7f938c;
+    --line: #253330;
+    --bar: #1a2725;
+    --tom-0: #14211c; --tom-1: #201d15; --tom-2: #151c25;
+    --tom-3: #221816; --tom-4: #1c1e14; --tom-5: #161d1f;
+    --tag-bg: #1d2b28;
+    --tag-ink: #d4e2dd;
+    --accent: #d4e2dd;
+    --on-accent: #0d1413;
+    --dig: #e3ebe8;
+    --on-dig: rgb(22, 19, 15);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1413;
+  --panel: #131d1c;
+  --ink: #e3ebe8;
+  --mut: #9aaba5;
+  --eyebrow: #7f938c;
+  --line: #253330;
+  --bar: #1a2725;
+  --tom-0: #14211c; --tom-1: #201d15; --tom-2: #151c25;
+  --tom-3: #221816; --tom-4: #1c1e14; --tom-5: #161d1f;
+  --tag-bg: #1d2b28;
+  --tag-ink: #d4e2dd;
+  --accent: #d4e2dd;
+  --on-accent: #0d1413;
+  --dig: #e3ebe8;
+  --on-dig: rgb(22, 19, 15);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+/* garante que o atributo hidden vença os display: flex/grid de .card e .grade */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 0 24px 72px; }
+/* rótulo pequeno em maiúsculas, como "FOOTBALL IDENTITY DATABASE" */
+.grupo > span, .grupo > label, .busca label, h2 span, .site {
+  font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--eyebrow);
+}
+
+/* Cabeçalho: faixa branca de ponta a ponta, logo à esquerda, ações à direita */
+.topo {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0;
+  background: var(--panel);
+  /* fundo e linha de baixo vazam até as bordas da janela sem criar rolagem lateral */
+  box-shadow: 0 0 0 100vmax var(--panel), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px);
+}
+.topo h1 {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  font-size: 22px; line-height: 1; font-weight: 700; letter-spacing: -.04em;
+}
+/* marca: disco branco num quadrado verde, como o "FL" do FootyLogos */
+.topo h1::before {
+  content: ""; flex: none; width: 34px; height: 34px; border-radius: 8px;
+  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10' fill='%23fff'/%3E%3Ccircle cx='17' cy='17' r='3' fill='%2317312f'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+:root[data-tema-efetivo="dark"] .topo h1::before { background-color: #2c4a46; }
+/* Ações à direita do logo: link do Arquivo e botão Dig */
+.acoes { display: flex; align-items: center; gap: 8px; flex: none; }
+.link-topo {
+  display: inline-flex; align-items: center; height: 38px; padding: 0 10px;
+  color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 650;
+}
+.link-topo:hover { text-decoration: underline; text-underline-offset: 3px; }
+.topo .logo { color: inherit; text-decoration: none; }
+/* Botão Dig: o botão principal, cheio e reto */
+.dig {
+  flex: none; min-width: 76px; height: 38px; padding: 0 18px; border: 0; border-radius: 0; cursor: pointer;
+  background: var(--dig); color: var(--on-dig);
+  font: 750 13px/1 var(--sans); letter-spacing: .01em;
+}
+.dig:hover { opacity: .88; }
+.dig:focus-visible { outline: 2px solid var(--dig); outline-offset: 3px; }
+.dig:disabled { cursor: progress; opacity: 1; background: var(--tag-bg); color: var(--tag-ink); }
+.dig.erro { background: #b3261e; color: #fff; }
+
+/* Arquivo: os Digs numa tabela de linhas dentro de um painel */
+.lista-arquivo { list-style: none; margin: 16px 0 0; padding: 0; background: var(--panel); border: 1px solid var(--line); }
+.lista-arquivo li + li { border-top: 1px solid var(--line); }
+.lista-arquivo a {
+  display: grid; grid-template-columns: 200px 110px 1fr 16px; align-items: center; gap: 4px 24px;
+  padding: 18px 24px; color: var(--ink); text-decoration: none;
+}
+.lista-arquivo a::after { content: "→"; color: var(--eyebrow); }
+.lista-arquivo a:hover { background: var(--bar); }
+.lista-arquivo a:hover::after { color: var(--ink); }
+.lista-arquivo .quando { font-size: 22px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.lista-arquivo .quando small { margin-left: 8px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--mut); }
+.lista-arquivo .quantos { font-weight: 700; font-size: 14px; }
+.lista-arquivo .onde { color: var(--mut); font-size: 14px; }
+
+/* Busca no Arquivo: caixa branca com lupa, como a busca do FootyLogos */
+.busca { margin-top: 16px; padding: 28px 32px; background: var(--panel); border: 1px solid var(--line); }
+.busca label { display: block; margin-bottom: 12px; }
+.busca input {
+  width: 100%; height: 58px; padding: 0 16px 0 50px; border: 1px solid var(--ink); border-radius: 0;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236e817a' stroke-width='1.8'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='M13 13l5 5' stroke-linecap='round'/%3E%3C/svg%3E") 18px center / 18px no-repeat;
+  color: var(--ink); outline: none; -webkit-appearance: none; appearance: none;
+  font: 400 16px/1.2 var(--sans);
+}
+.busca input::placeholder { color: var(--eyebrow); }
+.busca input:focus { box-shadow: 0 0 0 1px var(--ink); }
+#resultados .contagem { margin: 24px 0 16px; font-size: 13px; font-weight: 650; color: var(--mut); }
+
+/* Barra de andamento do Dig, logo abaixo do topo (como no DigAmazon) */
+.progresso { height: 4px; margin-top: 16px; background: var(--line); overflow: hidden; }
+.progresso i { display: block; height: 100%; width: var(--pct, 2%); background: var(--ink); transition: width 1s linear; }
+.status-dig { margin: 8px 0 0; font-size: 13px; font-weight: 500; color: var(--mut); }
+@media (prefers-reduced-motion: reduce) { .progresso i { transition: none; } }
+
+/* Barra de status: o painel de abertura, com o número em destaque */
+.barra {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px;
+  margin-top: 24px; padding: 28px 32px; background: var(--panel); border: 1px solid var(--line);
+  font-size: 14px; color: var(--mut);
+}
+.barra > div:first-child { display: flex; flex-direction: column; gap: 6px; }
+.barra b { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.05em; color: var(--ink); }
+.barra .mut { color: var(--mut); }
+.barra .lado { flex: 1 1 auto; display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-weight: 500; }
+/* Botão de tema, dentro do painel */
+.tema {
+  width: 34px; height: 34px; border: 1px solid var(--line); padding: 0; border-radius: 0; cursor: pointer;
+  background: var(--panel); color: var(--ink); display: grid; place-items: center;
+}
+.tema:hover { border-color: var(--ink); }
+.tema:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tema svg { width: 16px; height: 16px; transition: transform .3s; }
+:root[data-tema-efetivo="dark"] .tema svg { transform: rotate(180deg); }
+
+/* Avisos */
+.avisos { list-style: none; margin: 0; padding: 12px 32px; background: var(--panel); border: 1px solid var(--line); border-top: 0; font-size: 13px; color: var(--mut); }
+.avisos li { padding: 3px 0; }
+.avisos li::before { content: "→ "; color: var(--ink); }
+
+/* Filtros: painel colado ao de cima, botões retos com borda; o ativo fica cheio */
+.controles {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px 36px; margin: 0;
+  padding: 18px 32px; background: var(--panel); border: 1px solid var(--line); border-top: 0;
+}
+.grupo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.menu {
+  font: 650 12px/1 var(--sans); color: var(--ink); background-color: var(--panel);
+  border: 1px solid var(--line); border-radius: 0; height: 34px; padding: 0 34px 0 12px; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 16px center, right 12px center; background-size: 4px 4px; background-repeat: no-repeat;
+}
+.menu:hover { border-color: var(--ink); }
+.menu:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu option { color: var(--ink); background: var(--panel); }
+.teclas { display: flex; flex-wrap: wrap; }
+.teclas button {
+  font: 650 12px/1 var(--sans); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 0; height: 34px; padding: 0 12px; margin-left: -1px; cursor: pointer;
+}
+.teclas button:first-child { margin-left: 0; }
+.teclas button:hover { position: relative; border-color: var(--ink); }
+.teclas button[aria-pressed="true"] { position: relative; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.teclas button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Seções: cada site é um painel com o seu tom, e o nome do site fica preso no
+   topo enquanto se rola — fica claro quando o site muda. */
+.tom-0 { --sec: var(--tom-0); } .tom-1 { --sec: var(--tom-1); } .tom-2 { --sec: var(--tom-2); }
+.tom-3 { --sec: var(--tom-3); } .tom-4 { --sec: var(--tom-4); } .tom-5 { --sec: var(--tom-5); }
+#secoes { margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
+#secoes section { background: var(--sec); border: 1px solid var(--line); padding: 0 24px 24px; }
+h2 {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: baseline; gap: 12px;
+  margin: 0 -24px 0; padding: 22px 24px 18px; background: var(--sec);
+  font-size: 29px; line-height: 1.1; font-weight: 700; letter-spacing: -.034em;
+}
+h2 span { letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+#lista { margin-top: 24px; }
+
+.card { color: inherit; text-decoration: none; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); }
+.card:hover { border-color: var(--ink); }
+.capa { position: relative; aspect-ratio: 1; background: var(--bar); overflow: hidden; border-bottom: 1px solid var(--line); }
+.capa img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.card:hover .capa img { transform: scale(1.03); }
+.sem-foto { position: absolute; inset: 0; display: grid; place-items: center; }
+.sem-foto::before { content: ""; width: 44%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); opacity: .85; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.info { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.titulo {
+  order: 1; font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card:hover .titulo { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.preco { order: 2; margin-top: auto; padding-top: 12px; font-size: 18px; font-weight: 750; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.extra { order: 3; font-size: 13px; color: var(--mut); }
+.site { display: none; order: 0; margin-bottom: 8px; }
+#lista .site, #resultados .site { display: block; }
+
+.vazio { grid-column: 1 / -1; margin: 0; padding: 72px 24px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; text-align: center; background: var(--panel); border: 1px solid var(--line); }
+#secoes .vazio, #lista .vazio { margin-top: 0; }
+footer {
+  margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
+  font-size: 13px; color: var(--mut);
+}
+footer strong { color: var(--ink); font-weight: 700; font-size: 16px; letter-spacing: -.03em; }
+footer .versao { margin-left: 8px; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 700px) {
+  main { padding: 0 16px 56px; }
+  .topo { padding: 10px 0; }
+  .topo h1 { font-size: 19px; gap: 8px; }
+  .topo h1::before { width: 30px; height: 30px; }
+  .acoes { gap: 6px; }
+  .link-topo { height: 34px; padding: 0 6px; }
+  .dig { min-width: 60px; height: 34px; padding: 0 12px; }
+  .barra { margin-top: 16px; padding: 20px; }
+  .barra b { font-size: 32px; }
+  .barra .lado { justify-content: space-between; }
+  .avisos { padding: 10px 20px; }
+  .controles { padding: 16px 20px; gap: 14px; }
+  .grupo { gap: 10px; }
+  .lista-arquivo a { grid-template-columns: 1fr auto; padding: 16px 20px; }
+  .lista-arquivo a::after { display: none; }
+  .lista-arquivo .quando { font-size: 20px; }
+  .lista-arquivo .onde { grid-column: 1 / -1; font-size: 13px; }
+  .busca { padding: 20px; }
+  .busca input { height: 52px; }
+  #secoes { margin-top: 16px; gap: 16px; }
+  #secoes section { padding: 0 12px 12px; }
+  h2 { font-size: 24px; margin: 0 -12px; padding: 16px 12px 14px; }
+  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .info { padding: 10px 10px 12px; }
+  .titulo { font-size: 14px; }
+  .preco { font-size: 16px; padding-top: 8px; }
+  .extra { font-size: 12px; }
+}
+</style><style>.dig{display:none!important}.topo .tema{display:none}.topo{justify-content:space-between}.arquivo-nav{margin-left:auto;font-size:15px;font-weight:500;color:inherit;text-decoration:none}.arquivo-nav:hover{text-decoration:underline}</style></head><body><main>
+
+<header class="topo">
+  <h1>Dig Dig Dig!</h1>
+  <nav class="acoes"><a class="link-topo" href="../arquivo.html">← Arquivo</a><button type="button" class="dig" id="dig" data-gatilho="" hidden>Dig</button></nav>
+</header>
+<div id="progresso" class="progresso" role="progressbar" aria-label="Andamento do Dig" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+<p id="status-dig" class="status-dig" role="status" hidden></p>
+
+<div class="barra">
+  <div><b>102 novos</b><span class="mut">Atualizado em 08.12.2026 às 17:58</span></div>
+  <div class="lado"><span>8957 acompanhados</span>
+    <button type="button" class="tema" id="tema" aria-label="Alternar tema claro/escuro">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+
+<div class="controles"><div class="grupo"><label for="menu-site">Site</label><select class="menu" id="menu-site" data-chave="site"><option value="">Todos os sites</option><option value="Enjoei">Enjoei</option><option value="Estação Cultural">Estação Cultural</option><option value="Sebo Nova Floresta">Sebo Nova Floresta</option></select></div><div class="grupo"><span>Preço</span><div class="teclas" data-chave="faixa"><button type="button" data-valor="" aria-pressed="true">Todos</button><button type="button" data-valor="ate50" aria-pressed="false">Até R$ 50</button><button type="button" data-valor="51a100" aria-pressed="false">R$ 51 a 100</button><button type="button" data-valor="mais100" aria-pressed="false">Mais de R$ 101</button></div></div><div class="grupo"><span>Ordem</span><div class="teclas" data-chave="ordem"><button type="button" data-valor="" aria-pressed="true">Por site</button><button type="button" data-valor="asc" aria-pressed="false">Menor preço</button><button type="button" data-valor="desc" aria-pressed="false">Maior preço</button></div></div></div><div id="lista" class="grade" hidden></div>
+<div id="secoes"><section class="tom-0" data-site="Enjoei"><h2>Enjoei <span>038</span></h2><div class="grade"><a class="card tom-0" href="https://www.enjoei.com.br/p/kit-2-lps-coletaneas-video-hits-e-hit-parade-86-156432627" target="_blank" rel="noopener" data-site="Enjoei" data-preco="88"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8yOTgwMTk0NC8yZDA4OGRiMmVmNjVlYjlkOWYwYTdjMjYyYzM1MTVlYy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">kit 2 lps coletâneas video hits e hit parade 86</div><div class="preco">R$ 88</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lote-10-discos-de-vinil-rock-nacional-156447633" target="_blank" rel="noopener" data-site="Enjoei" data-preco="1000"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MDAzMDU4OS8wYmNiMDU3YTFmZDMwOTk2MDZiZTJjNGUwYzEzMjFjYy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lote 10 discos de vinil rock nacional</div><div class="preco">R$ 1.000</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-donna-summer-i-remember-yesterday-154639033" target="_blank" rel="noopener" data-site="Enjoei" data-preco="75"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzY0NTk0Mi83ZmM2YTBiMzBkNzBkNmMyNGY4NzBmMGYyMDkzN2NiMy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil donna summer i remember yesterday</div><div class="preco">R$ 75</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-tracy-chapman-1990-155839538" target="_blank" rel="noopener" data-site="Enjoei" data-preco="230"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzY0NTk0Mi81ZTVkYmRkOGM5MjA0MDFlZGJkZWI0ODJhZGQzYTM4ZS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp tracy chapman 1990</div><div class="preco">R$ 230</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-ney-matogrosso-quem-nao-vive-tem-medo-da-morte-156306307" target="_blank" rel="noopener" data-site="Enjoei" data-preco="130"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzY0NTk0Mi81ZDUzMzFlZTBlZjM3ZDlhZDFhMTNhYTg5NzFiODQ5Yi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil ney matogrosso quem não vive tem medo da morte</div><div class="preco">R$ 130</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-eduardo-gudin-1975-156473483" target="_blank" rel="noopener" data-site="Enjoei" data-preco="75"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8yODU3NzgzNC85MDY5NmU1NDQwMDdjMzEyOTZiOGEwOWFlOGNiMGI0Ni5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp eduardo gudin 1975</div><div class="preco">R$ 75</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-vinil-the-beatles-rubber-soul-155936635" target="_blank" rel="noopener" data-site="Enjoei" data-preco="280"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNjU1OTQxMi81MjJkOTk3ODZiNGQwNGQxMDNlMjY4ZGM4NDFkZDBmNy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp vinil - the beatles - rubber soul</div><div class="preco">R$ 280</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-vinil-gilberto-gil-nova-historia-da-mpb-1977-156317916" target="_blank" rel="noopener" data-site="Enjoei" data-preco="150"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MjQ5MDk1My9hZDI2YTdiYTZkYzI5OTZkMWU5NjI2OGVlZmNjNjg5Zi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco vinil gilberto gil nova história da mpb 1977</div><div class="preco">R$ 150</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-carnaval-dos-baixinhos-156207801" target="_blank" rel="noopener" data-site="Enjoei" data-preco="22"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMzk5MjI3My81ZTlmYzcyYTllM2M5NzUxN2FiZDdhYjRmMmNkZjViZi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil carnaval dos baixinhos</div><div class="preco">R$ 22</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-ary-barroso-nova-historia-da-musica-popular-brasileira-156395316" target="_blank" rel="noopener" data-site="Enjoei" data-preco="100"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MjQ5MDk1My8wYjk4ZWYzZDY0YzY0NmRjYzkyZWJmMzNkZDk2M2JiZi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil ary barroso nova história da música popular brasileira</div><div class="preco">R$ 100</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-wando-depois-da-cama-1992-155579724" target="_blank" rel="noopener" data-site="Enjoei" data-preco="48"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zOTE4ODUwMy8xMzRjZGExNTcwYTBjZmY4NGY3NzZiNWZiOTM2NjBkOS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil wando depois da cama 1992</div><div class="preco">R$ 48</div><div class="extra">de R$ 52</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-chico-buarque-convite-para-ouvir-2-lps-155720566" target="_blank" rel="noopener" data-site="Enjoei" data-preco="109"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83NDc2MTk0LzNjM2Y0NjViMWI0YjBhODY1ZmQ1MmYwMTA2M2IxZDNiLmpwZw" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil chico buarque convite para ouvir 2 lps</div><div class="preco">R$ 109</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-os-saltimbancos-chico-buarque-156373941" target="_blank" rel="noopener" data-site="Enjoei" data-preco="25"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy82MTQ2ODcwLzFiN2Y1MjM5OGIzOGY4YWJkMTAxNGY4MzczZTJiZTliLmpwZw" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil os saltimbancos chico buarque</div><div class="preco">R$ 25</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-venom-black-metal-lp-156373940" target="_blank" rel="noopener" data-site="Enjoei" data-preco="450"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MDIxMzg3NC80N2E3Y2IzNWEzZTAzNTZiNWE1YzJkNGUzNDQyNmEwNC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil venom black metal lp</div><div class="preco">R$ 450</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-yes-the-yes-album-156105611" target="_blank" rel="noopener" data-site="Enjoei" data-preco="150"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTg3NTgxMy82ZjhiY2YyZDJkYTc3YjA5M2Y5ZWM4MDE3ZTg3ZGRlMy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil yes the yes album</div><div class="preco">R$ 150</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-supertramp-famous-last-words-156395290" target="_blank" rel="noopener" data-site="Enjoei" data-preco="85"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MjQzMzM2MS8yMTUxMzZjODAwN2MxZTUzOGFjNjBmYTNjNTYyMGU1NS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil supertramp famous last words</div><div class="preco">R$ 85</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/assassinato-no-expresso-oriente-trilha-sonora-137557824" target="_blank" rel="noopener" data-site="Enjoei" data-preco="85"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zMDU1MTQ2OC82MjhkMDc2ZDNmZmQyMzMyZTU2YzUxNDA4YzdlYTE3OS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">assassinato no expresso oriente trilha sonora</div><div class="preco">R$ 85</div><div class="extra">de R$ 88</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-domino-1988-154539735" target="_blank" rel="noopener" data-site="Enjoei" data-preco="33"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy85ODIxNTc4LzI3NjEzYmIyZWIyYTk4YmVlMjM4OGI2NTczYzU0ZTM5LmpwZw" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil dominó 1988</div><div class="preco">R$ 33</div><div class="extra">de R$ 39</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-lp-duplo-o-rock-de-eric-clapton-153237671" target="_blank" rel="noopener" data-site="Enjoei" data-preco="180"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MjAzMzAyNy9lYmVmYjI2Y2E3NTE5ZmE5ZmQ1NmMyOGRlNDhmMzViMi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil lp duplo o rock de eric clapton</div><div class="preco">R$ 180</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-david-bowie-with-nine-inch-nails-live-in-95-156437313" target="_blank" rel="noopener" data-site="Enjoei" data-preco="250"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8yNTQzMDQxMy81MDkzODBmMGFlODQ1YWQ3OWExYTJiMWMyNzU5NDM4OS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil david bowie with nine inch nails live in 95</div><div class="preco">R$ 250</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-caetano-veloso-muito-dentro-da-estrela-azulada-1978-154805314" target="_blank" rel="noopener" data-site="Enjoei" data-preco="170"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zMDI5MzUxNi83OTViNTg5OWE5ZjI5ZGQzYmQzZGNhMzA5ZjAwNDZhMS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp caetano veloso - muito (dentro da estrela azulada) (1978)</div><div class="preco">R$ 170</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-black-sabbath-live-evil-1982-duplo-155485877" target="_blank" rel="noopener" data-site="Enjoei" data-preco="400"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zMDI5MzUxNi80NTJjMmMxOWZhMTc0OTUwNjhiZjdlOTUzMmE3NzU2Yi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp black sabbath - live evil (1982) duplo</div><div class="preco">R$ 400</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-milton-banana-trio-balancando-1966-155542142" target="_blank" rel="noopener" data-site="Enjoei" data-preco="190"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zMDI5MzUxNi9hNjk3Yzc1ZGRiYmI0ZDVhNmUzYjI3YWEzNDI5MDQ3Yy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp milton banana trio - balançando (1966)</div><div class="preco">R$ 190</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-elton-john-18-supershow-hits-1977-154805854" target="_blank" rel="noopener" data-site="Enjoei" data-preco="120"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zMDI5MzUxNi80MjBkZTM1YTE1MDU4NzQ4OTc4M2MxNWQ5OWY1MDhiYy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp elton john - 18 supershow hits (1977)</div><div class="preco">R$ 120</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-milton-nascimento-courage-1968-155542517" target="_blank" rel="noopener" data-site="Enjoei" data-preco="190"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zMDI5MzUxNi8wNjNhM2U3OWMwNGZjNDk3ZWQyYWVhNTcxODdiZmY1Yi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp milton nascimento - courage (1968)</div><div class="preco">R$ 190</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-sting-the-dream-of-the-blue-turtles-155844356" target="_blank" rel="noopener" data-site="Enjoei" data-preco="194"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zMDU1MTQ2OC9jNmJlMWEwYzExZWY2NmM1ZGY2ZmRiNDMyYWMxYWIwYS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil sting the dream of the blue turtles</div><div class="preco">R$ 194</div><div class="extra">de R$ 200</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-vinil-alcione-fogo-da-vida-1985-rca-victor-156187115" target="_blank" rel="noopener" data-site="Enjoei" data-preco="50"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8yMTg5MTcwNi9hNjNlMjZmYmMwYzIxZjYxNDVhOGJhZWYwMTk3YmYwMC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp vinil alcione fogo da vida 1985 rca victor</div><div class="preco">R$ 50</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-pink-floyd-wish-you-were-here-1975-cod-2875-156355711" target="_blank" rel="noopener" data-site="Enjoei" data-preco="265"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8yNDYwMzQ4Ni9mMWM3NjliMzczMTljZmZiZGYyYzc3MGZiYjNhZWU5Ni5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil pink floyd wish you were here 1975 (cód. 2875)</div><div class="preco">R$ 265</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/kit-2-compactos-vinil-bread-155691513" target="_blank" rel="noopener" data-site="Enjoei" data-preco="80"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTU4Mjc4Ni83ZTE5OTM4MTcyNzE2MWI3MjkyMDNiMmIwNjI0ZTRlZS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">kit 2 compactos vinil bread</div><div class="preco">R$ 80</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-lana-del-rey-born-to-die-novo-156355699" target="_blank" rel="noopener" data-site="Enjoei" data-preco="315"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTA4NDM4OC81YjRmYzI3ZDk0NWZhMDE1ZmM4ZTQ3OGUyZjc3ZWFkNi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil lana del rey born to die novo</div><div class="preco">R$ 315</div><div class="extra">de R$ 370</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-vinil-golden-melodies-billy-vaughn-154038975" target="_blank" rel="noopener" data-site="Enjoei" data-preco="13"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNTM2NzQ2MC80NDY1OTI0N2JhNTM5OGM4ZDJlMDJjZmUwZmQwMDRhMi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco vinil golden melodies billy vaughn</div><div class="preco">R$ 13</div><div class="extra">de R$ 15</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-ultraje-a-rigor-sexo-1987-151512410" target="_blank" rel="noopener" data-site="Enjoei" data-preco="75"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83OTQ0MzU0L2ViNWE4OTlkZWY4YWY4NDBlOTFhYjQ1YTUwNzRiZDU3LmpwZw" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp ultraje a rigor sexo!! 1987</div><div class="preco">R$ 75</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-genesis-in-the-beginning-156306754" target="_blank" rel="noopener" data-site="Enjoei" data-preco="150"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzY0NTk0Mi83YjgzZDg1OTMyNDJlOThhYzIzZjdlN2U1MzczMGM0Yi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil genesis in the beginning</div><div class="preco">R$ 150</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-hack-information-society-156473313" target="_blank" rel="noopener" data-site="Enjoei" data-preco="50"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMzk5OTA5MC83Y2Y4YTQzMTQ4OWE2MzExNGY2MzhmMTYzYWE1Njg3My5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp hack information society</div><div class="preco">R$ 50</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-vinil-o-melhor-de-emilio-santiago-156165002" target="_blank" rel="noopener" data-site="Enjoei" data-preco="25"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy81OTc2NjgvYTEyZTY0ZGU1YjRmMjI3OTMyNTgwMTFjMzM5YTZmM2MuanBn" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco vinil o melhor de emilio santiago</div><div class="preco">R$ 25</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-aerosmith-rock-in-a-hard-place-156157321" target="_blank" rel="noopener" data-site="Enjoei" data-preco="199"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zODc2OTM3MC8zMTM5ZTA2OTk0YWY2ODE4NmVjNjk1NWRiMDM4MjA0Yi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil aerosmith rock in a hard place</div><div class="preco">R$ 199</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-rod-stewart-body-wishes-com-encarte-ler-descricao-lp-156290219" target="_blank" rel="noopener" data-site="Enjoei" data-preco="79"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83ODg3MjU2L2JkYjc2MDU5N2Y1MDFkODY0ZjBhZTA5NjA4NmNiYTBmLmpwZw" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil rod stewart - body wishes - com encarte - ler descrição. lp</div><div class="preco">R$ 79</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-john-lennon-shaved-fish-155648030" target="_blank" rel="noopener" data-site="Enjoei" data-preco="166"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTIyMjIxNy80OTg5ZmZmY2M1YmYwMjBmN2FhZTQ5OTI1MTk3ODNhOS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil john lennon shaved fish</div><div class="preco">R$ 166</div><div class="extra">de R$ 178</div></div></a></div></section><section class="tom-1" data-site="Estação Cultural"><h2>Estação Cultural <span>050</span></h2><div class="grade"><a class="card tom-1" href="https://estacaocultural.com.br/produto/box-elis-regina-carvalho-da-costa-4-lps-elis-regina/34573977/2059543" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="180.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573977.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">BOX/ELIS REGINA CARVALHO DA COSTA = 4 LPS = — ELIS REGINA</div><div class="preco">R$ 180,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/villa-lobos-quartetos-1-5-16-quarteto-brasileiro-da-ufrj/34573847/2059513" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="45.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573847.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">VILLA LOBOS = QUARTETOS 1 - 5 - 16 - — QUARTETO BRASILEIRO DA UFRJ</div><div class="preco">R$ 45,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/topi-saha-lopunajan-rakastavaiset-topi-saha/34573823/2059511" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="142.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573823.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">Topi Saha - Lopunajan Rakastavaiset — Topi Saha</div><div class="preco">R$ 142,50</div><div class="extra">Condição: Novo · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/solgt-til-stanglakrids-c-v-j%C3%B8rgensen/34573797/2059510" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="142.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573797.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">Solgt Til Stanglakrids — C.V. Jørgensen</div><div class="preco">R$ 142,50</div><div class="extra">Condição: Novo · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/with-symphony-orchestra-bill-evans/34573726/2059509" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="171.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573726.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">With Symphony Orchestra — Bill Evans</div><div class="preco">R$ 171,00</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/the-best-of-bon-jovi-cross-road-bon-jovi/34573688/2059451" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="332.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573688.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">THE BEST OF BON JOVI - CROSS ROAD — BON JOVI</div><div class="preco">R$ 332,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/dream-your-life-away-vance-joy/34573651/2059450" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="218.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573651.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">DREAM YOUR LIFE AWAY — VANCE JOY</div><div class="preco">R$ 218,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-dezembros-c-encarte-maria-bethania/34573502/2059396" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573502.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = DEZEMBROS = C/ENCARTE — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-e-caetano-veloso-ao-vivo-1978-maria-bethania-e-caetano-veloso/34573395/2059395" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573395.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA E CAETANO VELOSO = AO VIVO = 1978 — MARIA BETHANIA E CAETANO VELOSO</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-talisma-c-encarte-maria-bethania/34573313/2059342" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573313.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = TALISMA = C/ENCARTE= — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-pra-dizer-adeus-c-encarte-maria-bethania/34573209/2059341" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573209.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = PRA DIZER ADEUS = C/ ENCARTE — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-rosa-dos-ventos-maria-bethania/34573083/2059340" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573083.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = ROSA DOS VENTOS = — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-recital-na-boite-barroco-maria-bethania/34573005/2059301" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34573005.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = RECITAL NA BOITE BARROCO = — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-a-beira-e-o-mar-c-encarte-maria-bethania/34572865/2059264" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572865.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = A BEIRA E O MAR = C/ENCARTE — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-a-arte-de-duplo-maria-bethania/34572820/2059263" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="90.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572820.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = A ARTE DE = DUPLO = — MARIA BETHANIA</div><div class="preco">R$ 90,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-a-cena-muda-capa-tripla-maria-bethania/34572763/2059262" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572763.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = A CENA MUDA = CAPA TRIPLA = — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-a-tua-presenca-maria-bethania-viana-teles-veloso/34572710/2059222" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572710.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = A TUA PRESENÇA = — MARIA BETHANIA VIANA TELES VELOSO</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-alibe-c-encarte-maria-bethania/34572621/2059183" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572621.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = ALIBE = C/ENCARTE — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-alteza-c-encarte-maria-bethania/34572590/2059182" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572590.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = ALTEZA = C/ENCARTE — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-ciclo-c-super-encarte-original-maria-bethania/34572554/2059181" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572554.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = CICLO = C/SUPER ENCARTE ORIGINAL = — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-drama-3o-ato-naria-bethania/34572486/2059087" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572486.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = DRAMA 3o. ATO = — NARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-maria-c-encarte-maria-bethania/34572317/2059029" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572317.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = MARIA = C/ENCARTE — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-ye-mele-1969-maria-bethania/34572275/2058964" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572275.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = YÊ MELE = 1969 = — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-nunca-mais-maria-bethania/31653418/2058963" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/31653418.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = NUNCA MAIS = — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-ao-vivo-1970-maria-bethania/34572192/2058907" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572192.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA =- AO VIVO = 1970 = — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-de-manha-mono-maria-bethania/34572162/2058906" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572162.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = de manhã = MONO — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-nossos-momentos-c-encarte-poster-maria-bethania/34572144/2058905" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572144.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = NOSSOS MOMENTOS = C/ ENCARTE-POSTER — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-nada-alem-1969-maria-bethania/34572074/2058888" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572074.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = NADA ALÉM = 1969 — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-origens-1969-maria-bethania/34572053/2058887" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34572053.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA - ORIGENS - 1969 — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-passaro-da-manha-1977-maria-bethania/34571909/2058886" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571909.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = PASSARO DA MANHA = 1977 — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/maria-bethania-passaro-proibido-1976-maria-bethania/34571886/2058885" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="81.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571886.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MARIA BETHANIA = PÁSSARO PROIBIDO = 1976 — MARIA BETHANIA</div><div class="preco">R$ 81,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/dizzy-gillespie-closer-to-the-source-dizzy-gillespie/34571857/2058884" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="72.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571857.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">DIZZY GILLESPIE = CLOSER TO THE SOURCE= — DIZZY GILLESPIE</div><div class="preco">R$ 72,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/sergio-mendes-brasil-88-sergio-mendes/34571817/2058813" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="72.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571817.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">SERGIO MENDES = BRASIL 88 = — SERGIO MENDES</div><div class="preco">R$ 72,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/ready-to-die-iggy-and-the-stooges/34571550/2058744" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="190.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571550.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">READY TO DIE — IGGY AND THE STOOGES</div><div class="preco">R$ 190,00</div><div class="extra">Condição: Novo · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/monologi-jenni-vartiainen/34571487/2058743" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="142.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571487.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">MONOLOGI — JENNI VARTIAINEN</div><div class="preco">R$ 142,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/a-bothered-mind-r-l-burnside/34571443/2058742" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="237.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571443.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">A BOTHERED MIND — R.L. BURNSIDE</div><div class="preco">R$ 237,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/a-monastic-trio-alice-coltrane/34571287/2058707" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="171.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571287.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">A MONASTIC TRIO — ALICE COLTRANE</div><div class="preco">R$ 171,00</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/divers-joanna-newsom/34571212/2058670" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="218.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571212.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">DIVERS — JOANNA NEWSOM</div><div class="preco">R$ 218,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/comedown-machine-the-strokes/34571196/2058669" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="237.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571196.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">COMEDOWN MACHINE — THE STROKES</div><div class="preco">R$ 237,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/snakes-e-arrows-rush/34571177/2058668" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="332.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571177.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">SNAKES E ARROWS — RUSH</div><div class="preco">R$ 332,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/new-alhambra-elvis-depressedly/34571159/2058667" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="152.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571159.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">NEW ALHAMBRA — ELVIS DEPRESSEDLY</div><div class="preco">R$ 152,00</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/dicaprio-2-j-i-d/34571140/2058666" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="152.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571140.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">DiCaprio 2 — J.i.d</div><div class="preco">R$ 152,00</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/rosemary-rosemary/31768162/2058660" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="8.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/31768162.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">Rosemary — Rosemary</div><div class="preco">R$ 8,50</div><div class="extra">Condição: Usado · Estação Cultural Araçatuba</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/roger-waters-the-wall-roger-waters/34571101/2058646" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="570.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571101.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">ROGER WATERS THE WALL — ROGER WATERS</div><div class="preco">R$ 570,00</div><div class="extra">Condição: Novo · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/be-the-change-jarod-lawson/34571080/2058645" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="180.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571080.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">BE THE CHANGE — JAROD LAWSON</div><div class="preco">R$ 180,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/4-your-eyez-only-j-cole/34571004/2058644" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="266.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34571004.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">4 YOUR EYEZ ONLY — J.COLE</div><div class="preco">R$ 266,00</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/oncle-jo-sheila/34570996/2058632" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="190.00"><div class="capa"><img src="https://estacaocultural.com.br/imagens/img_indisponivel.gif" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">ONCLE JO — SHEILA</div><div class="preco">R$ 190,00</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/oncle-jo-sheila/34570995/2058631" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="190.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34570995.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">ONCLE JO — SHEILA</div><div class="preco">R$ 190,00</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/no-more-tears-ozzy-osbourne/34570972/2058630" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="266.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34570972.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">NO MORE TEARS — OZZY OSBOURNE</div><div class="preco">R$ 266,00</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/rodeo-travis-scott/34570939/2058629" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="218.50"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34570939.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">RODEO — TRAVIS SCOTT</div><div class="preco">R$ 218,50</div><div class="extra">Condição: Usado · Estação Cultural Taubaté</div></div></a></div></section><section class="tom-5" data-site="Sebo Nova Floresta"><h2>Sebo Nova Floresta <span>014</span></h2><div class="grade"><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34570404" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="150.00"><div class="capa"><div class="sem-foto"></div></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Rod Stewart - An Old Raincoat Won&#x27;t Ever Let You Down</div><div class="preco">R$ 150,00</div><div class="extra">Cantor Internacional · Novo</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34570383" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="290.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34570383_261207182904_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">The Smiths - The Smiths</div><div class="preco">R$ 290,00</div><div class="extra">Bandas Internacional · Rough Trade · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34570370" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="70.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34570370_261207182226_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Various - It&#x27;s Christmas</div><div class="preco">R$ 70,00</div><div class="extra">Cantor Internacional · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34570364" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="290.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34570364_261207181616_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Heart - Heart | Importado</div><div class="preco">R$ 290,00</div><div class="extra">Bandas Internacional · Capitol · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34570358" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="290.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34570358_261207181241_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Starship - Greatest Hits (Ten Years And Change 1979-1991)</div><div class="preco">R$ 290,00</div><div class="extra">Rock Internacional · BMG · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34570336" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="250.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34570336_261207180127_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Brian Setzer - Live Nude Guitars</div><div class="preco">R$ 250,00</div><div class="extra">Rock Internacional · EMI · Novo</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34570026" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="70.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34570026_261207171639_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Bangles - Greatest Hits</div><div class="preco">R$ 70,00</div><div class="extra">Cantora Internacional · CBS · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34569951" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="120.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34569951_261207170858_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Various - Festival Da Bossa</div><div class="preco">R$ 120,00</div><div class="extra">Bossa Nova · RGE · Novo</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34569873" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="200.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34569873_261207170149_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Miles Davis - Miles Davis&#x27; Greatest Hits</div><div class="preco">R$ 200,00</div><div class="extra">Jazz · CBS · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34569827" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="150.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34569827_261207165744_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Prince Charles And The City Beat Band - More Money (Extended Version | Importado</div><div class="preco">R$ 150,00</div><div class="extra">Rap, R&amp;B, Funk e Soul Internacional · Virgin · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34569713" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="300.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34569713_261207164859_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Roger Daltrey - One Of The Boys | Importado</div><div class="preco">R$ 300,00</div><div class="extra">Rock Internacional · MCA · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34569655" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="190.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34569655_261207164423_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Pee Wee Russell And Oliver Nelson And His Orchestra - The Spirit Of &#x27;67 | Importado</div><div class="preco">R$ 190,00</div><div class="extra">Jazz · Impulse · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34569590" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="200.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34569590_261207163915_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Marky Mark And The Funky Bunch Featuring Loleatta Holloway - Good Vibrations</div><div class="preco">R$ 200,00</div><div class="extra">Rap, R&amp;B, Funk e Soul Internacional · Interscope · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34569535" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="200.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34569535_261207163509_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Chubby Checker - Let&#x27;s Twist Again | Importado</div><div class="preco">R$ 200,00</div><div class="extra">Rock Internacional · Columbia · Usado</div></div></a></div></section></div>
+<footer><div><strong>Dig Dig Dig!</strong><span class="versao">v1.14</span></div><span>Enjoei · Estação Cultural · Made in Quebrada · Marcondes Discos · Sebo Casa Laranja · Sebo Nova Floresta · Sebo do Messias · Sebo do Vinil</span></footer>
+</main>
+<script>
+// Filtros por site e faixa de preço, e ordem por preço. "Por site" mantém os
+// grupos; ordenar por preço junta tudo numa lista única.
+const estado = { site: '', faixa: '', ordem: '' };
+const secoes = document.getElementById('secoes'), lista = document.getElementById('lista');
+const cards = [...document.querySelectorAll('#secoes .card')];
+const preco = c => c.dataset.preco === '' ? null : parseFloat(c.dataset.preco);
+// Faixas sem buracos: centavos entre 50 e 51 caem em "51 a 100", e assim por diante.
+const FAIXAS = { ate50: p => p <= 50, '51a100': p => p > 50 && p <= 100, mais100: p => p > 100 };
+const passa = c => (!estado.site || c.dataset.site === estado.site)
+  && (!estado.faixa || (preco(c) !== null && FAIXAS[estado.faixa](preco(c))));
+
+function atualizar() {
+  const { ordem } = estado;
+  if (!ordem) {
+    lista.hidden = true; lista.replaceChildren(); secoes.hidden = false;
+    cards.forEach(c => c.hidden = !passa(c));
+    secoes.querySelectorAll('section').forEach(s => {
+      const visiveis = s.querySelectorAll('.card:not([hidden])').length;
+      s.hidden = visiveis === 0;
+      s.querySelector('h2 span').textContent = String(visiveis).padStart(3, '0');
+    });
+    if (!cards.some(passa)) { lista.innerHTML = '<p class="vazio">Nenhum disco nesse filtro.</p>'; lista.hidden = false; }
+    return;
+  }
+  const escolhidos = cards.filter(passa).sort((a, b) => {
+    const pa = preco(a), pb = preco(b);
+    if (pa === null) return 1; if (pb === null) return -1;  // sem preço vai pro fim
+    return ordem === 'asc' ? pa - pb : pb - pa;
+  });
+  lista.replaceChildren(...escolhidos.map(c => { const n = c.cloneNode(true); n.hidden = false; return n; }));
+  secoes.hidden = true; lista.hidden = false;
+  if (!escolhidos.length) lista.innerHTML = '<p class="vazio">Nenhum disco nesse filtro.</p>';
+}
+
+// Tema: alterna entre claro e escuro e lembra a escolha neste navegador.
+const raiz = document.documentElement, sistemaEscuro = matchMedia('(prefers-color-scheme: dark)');
+const temaAtual = () => raiz.dataset.theme || (sistemaEscuro.matches ? 'dark' : 'light');
+const marcarTema = () => {
+  raiz.dataset.temaEfetivo = temaAtual();
+  document.getElementById('tema').setAttribute('aria-pressed', temaAtual() === 'dark');
+};
+document.getElementById('tema').addEventListener('click', () => {
+  raiz.dataset.theme = temaAtual() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('digdigdig.tema', raiz.dataset.theme); } catch (e) {}
+  marcarTema();
+});
+sistemaEscuro.addEventListener('change', marcarTema);
+marcarTema();
+
+document.querySelectorAll('.menu').forEach(m => m.addEventListener('change', () => {
+  estado[m.dataset.chave] = m.value;
+  atualizar();
+}));
+
+document.querySelectorAll('.teclas').forEach(grupo => {
+  grupo.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    grupo.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    estado[grupo.dataset.chave] = b.dataset.valor;
+    atualizar();
+  });
+});
+
+// Botão Dig. Na página do servidor local (servidor.py, que responde em "estado"),
+// fala direto com ele. Na página publicada, manda "dig" para o tópico do ntfy que
+// o Mac escuta e acompanha pelo mesmo tópico os avisos inicio / progresso / fim.
+const dig = document.getElementById('dig'), gatilho = dig.dataset.gatilho;
+const ntfy = 'https://ntfy.sh/' + encodeURIComponent(gatilho);
+const pausa = ms => new Promise(ok => setTimeout(ok, ms));
+function mostrarDig(texto, {ocupado = false, erro = false, dica = ''} = {}) {
+  dig.hidden = false;
+  dig.disabled = ocupado;
+  dig.classList.toggle('erro', erro);
+  dig.textContent = texto;
+  dig.title = dica;
+}
+
+// --- barra de andamento, logo abaixo do topo (como no DigAmazon) ---
+// O Mac avisa a cada busca (um site/termo); entre um aviso e outro a barra
+// anda sozinha, no ritmo medido até ali.
+const SEG_POR_BUSCA = 8;  // ritmo esperado antes da primeira busca terminar
+const barra = document.getElementById('progresso'), linha = document.getElementById('status-dig');
+let andamento = null, relogio = null;
+function mostrarStatus(texto) { linha.hidden = !texto; linha.textContent = texto || ''; }
+function progresso(p) {
+  andamento = p;
+  barra.hidden = false;
+  if (!relogio) relogio = setInterval(desenharProgresso, 1000);
+  desenharProgresso();
+}
+function fimProgresso() {
+  clearInterval(relogio); relogio = null; andamento = null;
+  barra.hidden = true; mostrarStatus('');
+}
+function desenharProgresso() {
+  const p = andamento;
+  if (!p) return;
+  let pct, texto;
+  if (p.etapa === 'publicando') {
+    pct = 96; texto = p.texto || 'Pronto. Publicando o resultado…';
+  } else if (!p.total) {
+    pct = 2; texto = 'Abrindo o navegador…';
+  } else {
+    const ritmo = p.feitas > 0 ? Math.max(3, (p.quando - p.inicio) / 1000 / p.feitas) : SEG_POR_BUSCA;
+    const atual = Math.min(p.feitas + (Date.now() - p.quando) / 1000 / ritmo, p.feitas + .95);
+    const faltam = Math.max(5, Math.round((p.total - atual) * ritmo + 10));
+    pct = Math.max(2, atual / p.total * 92);
+    texto = `Cavando em ${p.site} · busca ${p.feitas + 1} de ${p.total} · faltam uns `
+      + (faltam < 60 ? `${faltam} s` : `${Math.round(faltam / 60)} min`);
+  }
+  barra.style.setProperty('--pct', pct.toFixed(1) + '%');
+  barra.setAttribute('aria-valuenow', Math.round(pct));
+  mostrarStatus(texto);
+}
+
+// --- página local ---
+async function lerEstado() {
+  const r = await fetch('estado', {cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function mostrarEstado(e) {
+  if (e.rodando) {
+    mostrarDig('Cavando…', {ocupado: true});
+    const p = e.progresso || {etapa: 'buscando', feitas: 0, total: 0, site: ''};
+    progresso({...p, inicio: Date.parse(e.inicio), quando: Date.parse(p.quando || e.inicio)});
+    return;
+  }
+  fimProgresso();
+  if (e.ok === false) mostrarDig('Falhou', {erro: true, dica: 'A última busca falhou — veja logs/buscador.log'});
+  else mostrarDig('Dig');
+}
+async function acompanharLocal() {
+  let e = await lerEstado();
+  mostrarEstado(e);
+  while (e.rodando) { await pausa(2000); e = await lerEstado(); mostrarEstado(e); }
+  if (e.ok) location.reload();
+}
+
+// --- página publicada ---
+async function avisosDesde(desde) {
+  const r = await fetch(`${ntfy}/json?poll=1&since=${desde}`, {cache: 'no-store'});
+  const texto = await r.text();
+  return texto.split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message');
+}
+const emAndamento = m => m === 'inicio' || m.startsWith('progresso:');
+function lerProgresso(aviso, inicio) {
+  // "progresso:3/10:buscando:Estante Virtual"
+  const [, conta = '0/0', etapa = 'buscando', ...site] = aviso.message.split(':');
+  const [feitas, total] = conta.split('/').map(Number);
+  return {etapa, feitas, total, site: site.join(':'), quando: aviso.time * 1000, inicio};
+}
+async function esperarPublicacao() {
+  // o GitHub leva cerca de 1 minuto para pôr no ar a página nova
+  mostrarDig('Publicando…', {ocupado: true});
+  progresso({etapa: 'publicando', texto: 'Pronto. O GitHub leva cerca de 1 minuto para pôr a página nova no ar…'});
+  const atual = document.querySelector('.barra').textContent;
+  for (let i = 0; i < 40; i++) {
+    await pausa(6000);
+    try {
+      const html = await (await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'})).text();
+      const nova = new DOMParser().parseFromString(html, 'text/html').querySelector('.barra');
+      if (nova && nova.textContent !== atual) return location.reload();
+    } catch (err) {}
+  }
+  location.reload();
+}
+async function acompanharOnline(desde) {
+  const limite = Date.now() + 15 * 60 * 1000;
+  let comecou = false;
+  while (Date.now() < limite) {
+    let avisos = [];
+    try { avisos = await avisosDesde(desde); } catch (err) {}
+    const ultimo = avisos.filter(m => m.message !== 'dig').pop();
+    const msg = ultimo?.message || '';
+    if (msg === 'fim:ok') return esperarPublicacao();
+    if (msg === 'fim:falha') {
+      fimProgresso();
+      return mostrarDig('Falhou', {erro: true, dica: 'A busca falhou no Mac — veja logs/buscador.log'});
+    }
+    if (msg === 'recente') {
+      mostrarDig('Já cavou', {ocupado: true, dica: 'Teve busca há menos de 10 minutos'});
+      mostrarStatus('Teve um Dig há menos de 10 minutos. Tente de novo daqui a pouco.');
+      await pausa(5000);
+      mostrarStatus('');
+      return mostrarDig('Dig');
+    }
+    if (emAndamento(msg)) {
+      comecou = true;
+      mostrarDig('Cavando…', {ocupado: true});
+      const inicio = (avisos.filter(m => m.message === 'inicio').pop() || ultimo).time * 1000;
+      progresso(lerProgresso(ultimo, inicio));
+    } else if (!comecou && Date.now() - desde * 1000 > 60000) {
+      mostrarDig('Na fila', {ocupado: true});
+      mostrarStatus('O Mac parece desligado ou dormindo. O pedido fica guardado e a busca roda quando ele acordar.');
+    }
+    await pausa(4000);
+  }
+  fimProgresso();
+  mostrarDig('Dig');
+}
+async function cavarOnline() {
+  const desde = Math.floor(Date.now() / 1000) - 2;
+  mostrarDig('Chamando…', {ocupado: true});
+  mostrarStatus('Chamando o Mac…');
+  try {
+    await fetch(ntfy, {method: 'POST', body: 'dig'});
+  } catch (err) {
+    mostrarStatus('');
+    return mostrarDig('Falhou', {erro: true, dica: 'Não consegui falar com o ntfy'});
+  }
+  acompanharOnline(desde);
+}
+
+let local = false;
+lerEstado().then(e => {
+  local = true;
+  mostrarEstado(e);
+  if (e.rodando) acompanharLocal();
+}).catch(async () => {
+  if (!gatilho) return;
+  mostrarDig('Dig');
+  // se já houver uma busca em andamento (pedida de outro aparelho), acompanha
+  try {
+    const desde = Math.floor(Date.now() / 1000) - 15 * 60;
+    const ultimo = (await avisosDesde(desde)).map(m => m.message).filter(m => emAndamento(m) || m.startsWith('fim:')).pop();
+    if (ultimo && emAndamento(ultimo)) acompanharOnline(desde);
+  } catch (err) {}
+});
+dig.addEventListener('click', async () => {
+  if (!local) return cavarOnline();
+  mostrarDig('Cavando…', {ocupado: true});
+  try {
+    await fetch('dig', {method: 'POST', headers: {'X-Dig': '1'}});
+    await acompanharLocal();
+  } catch (err) { fimProgresso(); mostrarDig('Falhou', {erro: true}); }
+});
+</script>
+</body></html>
