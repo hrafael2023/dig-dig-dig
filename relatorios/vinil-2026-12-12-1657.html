@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dig Dig Dig!</title>
+<script>
+  // aplica o tema escolhido antes de pintar a página, para não piscar
+  try { const t = localStorage.getItem("digdigdig.tema"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317312f'/%3E%3Ccircle cx='24' cy='24' r='14' fill='%23fff'/%3E%3Ccircle cx='24' cy='24' r='4' fill='%2317312f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap" rel="stylesheet">
+<style>
+/* Dig Dig Dig! — no design system do FootyLogos: DM Sans, verde-escuro sobre
+   cinza-esverdeado, painéis brancos com borda fina, cantos retos e rótulos
+   pequenos em maiúsculas. */
+:root {
+  --bg: #f4f6f5;
+  --panel: #ffffff;
+  --ink: #17312f;
+  --mut: #53605c;
+  --eyebrow: #6e817a;
+  --line: #d9dfdc;
+  --bar: #eef1ef;
+  /* um tom por site, para separar as seções no scroll */
+  --tom-0: #eaf2ed; --tom-1: #f3efe4; --tom-2: #e9eef5;
+  --tom-3: #f4ebe8; --tom-4: #f0f1e2; --tom-5: #e7edee;
+  --tag-bg: #e8eeeb;
+  --tag-ink: #17312f;
+  --accent: #17312f;
+  --on-accent: #ffffff;
+  --dig: rgb(22, 19, 15);
+  --on-dig: #ffffff;
+  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+/* Escuro: segue o sistema, a menos que o botão de tema tenha escolhido outro */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1413;
+    --panel: #131d1c;
+    --ink: #e3ebe8;
+    --mut: #9aaba5;
+    --eyebrow: #7f938c;
+    --line: #253330;
+    --bar: #1a2725;
+    --tom-0: #14211c; --tom-1: #201d15; --tom-2: #151c25;
+    --tom-3: #221816; --tom-4: #1c1e14; --tom-5: #161d1f;
+    --tag-bg: #1d2b28;
+    --tag-ink: #d4e2dd;
+    --accent: #d4e2dd;
+    --on-accent: #0d1413;
+    --dig: #e3ebe8;
+    --on-dig: rgb(22, 19, 15);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1413;
+  --panel: #131d1c;
+  --ink: #e3ebe8;
+  --mut: #9aaba5;
+  --eyebrow: #7f938c;
+  --line: #253330;
+  --bar: #1a2725;
+  --tom-0: #14211c; --tom-1: #201d15; --tom-2: #151c25;
+  --tom-3: #221816; --tom-4: #1c1e14; --tom-5: #161d1f;
+  --tag-bg: #1d2b28;
+  --tag-ink: #d4e2dd;
+  --accent: #d4e2dd;
+  --on-accent: #0d1413;
+  --dig: #e3ebe8;
+  --on-dig: rgb(22, 19, 15);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+/* garante que o atributo hidden vença os display: flex/grid de .card e .grade */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 0 24px 72px; }
+/* rótulo pequeno em maiúsculas, como "FOOTBALL IDENTITY DATABASE" */
+.grupo > span, .grupo > label, .busca label, h2 span, .site {
+  font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--eyebrow);
+}
+
+/* Cabeçalho: faixa branca de ponta a ponta, logo à esquerda, ações à direita */
+.topo {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0;
+  background: var(--panel);
+  /* fundo e linha de baixo vazam até as bordas da janela sem criar rolagem lateral */
+  box-shadow: 0 0 0 100vmax var(--panel), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px);
+}
+.topo h1 {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  font-size: 22px; line-height: 1; font-weight: 700; letter-spacing: -.04em;
+}
+/* marca: disco branco num quadrado verde, como o "FL" do FootyLogos */
+.topo h1::before {
+  content: ""; flex: none; width: 34px; height: 34px; border-radius: 8px;
+  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10' fill='%23fff'/%3E%3Ccircle cx='17' cy='17' r='3' fill='%2317312f'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+:root[data-tema-efetivo="dark"] .topo h1::before { background-color: #2c4a46; }
+/* Ações à direita do logo: link do Arquivo e botão Dig */
+.acoes { display: flex; align-items: center; gap: 8px; flex: none; }
+.link-topo {
+  display: inline-flex; align-items: center; height: 38px; padding: 0 10px;
+  color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 650;
+}
+.link-topo:hover { text-decoration: underline; text-underline-offset: 3px; }
+.topo .logo { color: inherit; text-decoration: none; }
+/* Botão Dig: o botão principal, cheio e reto */
+.dig {
+  flex: none; min-width: 76px; height: 38px; padding: 0 18px; border: 0; border-radius: 0; cursor: pointer;
+  background: var(--dig); color: var(--on-dig);
+  font: 750 13px/1 var(--sans); letter-spacing: .01em;
+}
+.dig:hover { opacity: .88; }
+.dig:focus-visible { outline: 2px solid var(--dig); outline-offset: 3px; }
+.dig:disabled { cursor: progress; opacity: 1; background: var(--tag-bg); color: var(--tag-ink); }
+.dig.erro { background: #b3261e; color: #fff; }
+
+/* Arquivo: os Digs numa tabela de linhas dentro de um painel */
+.lista-arquivo { list-style: none; margin: 16px 0 0; padding: 0; background: var(--panel); border: 1px solid var(--line); }
+.lista-arquivo li + li { border-top: 1px solid var(--line); }
+.lista-arquivo a {
+  display: grid; grid-template-columns: 200px 110px 1fr 16px; align-items: center; gap: 4px 24px;
+  padding: 18px 24px; color: var(--ink); text-decoration: none;
+}
+.lista-arquivo a::after { content: "→"; color: var(--eyebrow); }
+.lista-arquivo a:hover { background: var(--bar); }
+.lista-arquivo a:hover::after { color: var(--ink); }
+.lista-arquivo .quando { font-size: 22px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.lista-arquivo .quando small { margin-left: 8px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--mut); }
+.lista-arquivo .quantos { font-weight: 700; font-size: 14px; }
+.lista-arquivo .onde { color: var(--mut); font-size: 14px; }
+
+/* Busca no Arquivo: caixa branca com lupa, como a busca do FootyLogos */
+.busca { margin-top: 16px; padding: 28px 32px; background: var(--panel); border: 1px solid var(--line); }
+.busca label { display: block; margin-bottom: 12px; }
+.busca input {
+  width: 100%; height: 58px; padding: 0 16px 0 50px; border: 1px solid var(--ink); border-radius: 0;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236e817a' stroke-width='1.8'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='M13 13l5 5' stroke-linecap='round'/%3E%3C/svg%3E") 18px center / 18px no-repeat;
+  color: var(--ink); outline: none; -webkit-appearance: none; appearance: none;
+  font: 400 16px/1.2 var(--sans);
+}
+.busca input::placeholder { color: var(--eyebrow); }
+.busca input:focus { box-shadow: 0 0 0 1px var(--ink); }
+#resultados .contagem { margin: 24px 0 16px; font-size: 13px; font-weight: 650; color: var(--mut); }
+
+/* Barra de andamento do Dig, logo abaixo do topo (como no DigAmazon) */
+.progresso { height: 4px; margin-top: 16px; background: var(--line); overflow: hidden; }
+.progresso i { display: block; height: 100%; width: var(--pct, 2%); background: var(--ink); transition: width 1s linear; }
+.status-dig { margin: 8px 0 0; font-size: 13px; font-weight: 500; color: var(--mut); }
+@media (prefers-reduced-motion: reduce) { .progresso i { transition: none; } }
+
+/* Barra de status: o painel de abertura, com o número em destaque */
+.barra {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px;
+  margin-top: 24px; padding: 28px 32px; background: var(--panel); border: 1px solid var(--line);
+  font-size: 14px; color: var(--mut);
+}
+.barra > div:first-child { display: flex; flex-direction: column; gap: 6px; }
+.barra b { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.05em; color: var(--ink); }
+.barra .mut { color: var(--mut); }
+.barra .lado { flex: 1 1 auto; display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-weight: 500; }
+/* Botão de tema, dentro do painel */
+.tema {
+  width: 34px; height: 34px; border: 1px solid var(--line); padding: 0; border-radius: 0; cursor: pointer;
+  background: var(--panel); color: var(--ink); display: grid; place-items: center;
+}
+.tema:hover { border-color: var(--ink); }
+.tema:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tema svg { width: 16px; height: 16px; transition: transform .3s; }
+:root[data-tema-efetivo="dark"] .tema svg { transform: rotate(180deg); }
+
+/* Avisos */
+.avisos { list-style: none; margin: 0; padding: 12px 32px; background: var(--panel); border: 1px solid var(--line); border-top: 0; font-size: 13px; color: var(--mut); }
+.avisos li { padding: 3px 0; }
+.avisos li::before { content: "→ "; color: var(--ink); }
+
+/* Filtros: painel colado ao de cima, botões retos com borda; o ativo fica cheio */
+.controles {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px 36px; margin: 0;
+  padding: 18px 32px; background: var(--panel); border: 1px solid var(--line); border-top: 0;
+}
+.grupo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.menu {
+  font: 650 12px/1 var(--sans); color: var(--ink); background-color: var(--panel);
+  border: 1px solid var(--line); border-radius: 0; height: 34px; padding: 0 34px 0 12px; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 16px center, right 12px center; background-size: 4px 4px; background-repeat: no-repeat;
+}
+.menu:hover { border-color: var(--ink); }
+.menu:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu option { color: var(--ink); background: var(--panel); }
+.teclas { display: flex; flex-wrap: wrap; }
+.teclas button {
+  font: 650 12px/1 var(--sans); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 0; height: 34px; padding: 0 12px; margin-left: -1px; cursor: pointer;
+}
+.teclas button:first-child { margin-left: 0; }
+.teclas button:hover { position: relative; border-color: var(--ink); }
+.teclas button[aria-pressed="true"] { position: relative; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.teclas button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Seções: cada site é um painel com o seu tom, e o nome do site fica preso no
+   topo enquanto se rola — fica claro quando o site muda. */
+.tom-0 { --sec: var(--tom-0); } .tom-1 { --sec: var(--tom-1); } .tom-2 { --sec: var(--tom-2); }
+.tom-3 { --sec: var(--tom-3); } .tom-4 { --sec: var(--tom-4); } .tom-5 { --sec: var(--tom-5); }
+#secoes { margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
+#secoes section { background: var(--sec); border: 1px solid var(--line); padding: 0 24px 24px; }
+h2 {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: baseline; gap: 12px;
+  margin: 0 -24px 0; padding: 22px 24px 18px; background: var(--sec);
+  font-size: 29px; line-height: 1.1; font-weight: 700; letter-spacing: -.034em;
+}
+h2 span { letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+#lista { margin-top: 24px; }
+
+.card { color: inherit; text-decoration: none; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); }
+.card:hover { border-color: var(--ink); }
+.capa { position: relative; aspect-ratio: 1; background: var(--bar); overflow: hidden; border-bottom: 1px solid var(--line); }
+.capa img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.card:hover .capa img { transform: scale(1.03); }
+.sem-foto { position: absolute; inset: 0; display: grid; place-items: center; }
+.sem-foto::before { content: ""; width: 44%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); opacity: .85; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.info { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.titulo {
+  order: 1; font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card:hover .titulo { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.preco { order: 2; margin-top: auto; padding-top: 12px; font-size: 18px; font-weight: 750; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.extra { order: 3; font-size: 13px; color: var(--mut); }
+.site { display: none; order: 0; margin-bottom: 8px; }
+#lista .site, #resultados .site { display: block; }
+
+.vazio { grid-column: 1 / -1; margin: 0; padding: 72px 24px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; text-align: center; background: var(--panel); border: 1px solid var(--line); }
+#secoes .vazio, #lista .vazio { margin-top: 0; }
+footer {
+  margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
+  font-size: 13px; color: var(--mut);
+}
+footer strong { color: var(--ink); font-weight: 700; font-size: 16px; letter-spacing: -.03em; }
+footer .versao { margin-left: 8px; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 700px) {
+  main { padding: 0 16px 56px; }
+  .topo { padding: 10px 0; }
+  .topo h1 { font-size: 19px; gap: 8px; }
+  .topo h1::before { width: 30px; height: 30px; }
+  .acoes { gap: 6px; }
+  .link-topo { height: 34px; padding: 0 6px; }
+  .dig { min-width: 60px; height: 34px; padding: 0 12px; }
+  .barra { margin-top: 16px; padding: 20px; }
+  .barra b { font-size: 32px; }
+  .barra .lado { justify-content: space-between; }
+  .avisos { padding: 10px 20px; }
+  .controles { padding: 16px 20px; gap: 14px; }
+  .grupo { gap: 10px; }
+  .lista-arquivo a { grid-template-columns: 1fr auto; padding: 16px 20px; }
+  .lista-arquivo a::after { display: none; }
+  .lista-arquivo .quando { font-size: 20px; }
+  .lista-arquivo .onde { grid-column: 1 / -1; font-size: 13px; }
+  .busca { padding: 20px; }
+  .busca input { height: 52px; }
+  #secoes { margin-top: 16px; gap: 16px; }
+  #secoes section { padding: 0 12px 12px; }
+  h2 { font-size: 24px; margin: 0 -12px; padding: 16px 12px 14px; }
+  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .info { padding: 10px 10px 12px; }
+  .titulo { font-size: 14px; }
+  .preco { font-size: 16px; padding-top: 8px; }
+  .extra { font-size: 12px; }
+}
+</style><style>.dig{display:none!important}.topo .tema{display:none}.topo{justify-content:space-between}.arquivo-nav{margin-left:auto;font-size:15px;font-weight:500;color:inherit;text-decoration:none}.arquivo-nav:hover{text-decoration:underline}</style></head><body><main>
+
+<header class="topo">
+  <h1>Dig Dig Dig!</h1>
+  <nav class="acoes"><a class="link-topo" href="../arquivo.html">← Arquivo</a><button type="button" class="dig" id="dig" data-gatilho="" hidden>Dig</button></nav>
+</header>
+<div id="progresso" class="progresso" role="progressbar" aria-label="Andamento do Dig" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+<p id="status-dig" class="status-dig" role="status" hidden></p>
+
+<div class="barra">
+  <div><b>105 novos</b><span class="mut">Atualizado em 12.12.2026 às 16:57</span></div>
+  <div class="lado"><span>9413 acompanhados</span>
+    <button type="button" class="tema" id="tema" aria-label="Alternar tema claro/escuro">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+
+<div class="controles"><div class="grupo"><label for="menu-site">Site</label><select class="menu" id="menu-site" data-chave="site"><option value="">Todos os sites</option><option value="Enjoei">Enjoei</option><option value="Estação Cultural">Estação Cultural</option><option value="Made in Quebrada">Made in Quebrada</option><option value="Sebo Casa Laranja">Sebo Casa Laranja</option><option value="Sebo Nova Floresta">Sebo Nova Floresta</option></select></div><div class="grupo"><span>Preço</span><div class="teclas" data-chave="faixa"><button type="button" data-valor="" aria-pressed="true">Todos</button><button type="button" data-valor="ate50" aria-pressed="false">Até R$ 50</button><button type="button" data-valor="51a100" aria-pressed="false">R$ 51 a 100</button><button type="button" data-valor="mais100" aria-pressed="false">Mais de R$ 101</button></div></div><div class="grupo"><span>Ordem</span><div class="teclas" data-chave="ordem"><button type="button" data-valor="" aria-pressed="true">Por site</button><button type="button" data-valor="asc" aria-pressed="false">Menor preço</button><button type="button" data-valor="desc" aria-pressed="false">Maior preço</button></div></div></div><div id="lista" class="grade" hidden></div>
+<div id="secoes"><section class="tom-0" data-site="Enjoei"><h2>Enjoei <span>034</span></h2><div class="grade"><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-linkin-park-unshatter-live-in-sao-paulo-orange-crush-vinyl-indie-exclusive-lacrado-tk0m-154992210" target="_blank" rel="noopener" data-site="Enjoei" data-preco="679"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMjkxMDY1OC81NzNlNWI3ZDFhYTEyMDE4YmJhMDk2Mjc1NGU0ZDQxNi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp linkin park - unshatter live in sao paulo orange crush vinyl indie exclusive lacrado tk0m</div><div class="preco">R$ 679</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-black-sabbath-the-seventh-day-live-in-london-gold-vinyl-importado-lacrado-tk0m-154956271" target="_blank" rel="noopener" data-site="Enjoei" data-preco="499"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMjkxMDY1OC9kOGE5YWU2NGYyNjMxMmJlNWMzOTQ1NTUwY2Q0MzkyYi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp black sabbath - the seventh day live in london gold vinyl importado lacrado tk0m</div><div class="preco">R$ 499</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-nickelback-everything-under-the-sun-tonatiuh-smoke-vinyl-indie-exclusive-lacrado-tk0m-155731391" target="_blank" rel="noopener" data-site="Enjoei" data-preco="539"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMjkxMDY1OC8zNDA4YzUyNzM0ZDVmY2FmOGM3NmQwMGQxNDgxOTQyZC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp nickelback - everything under the sun tonatiuh smoke vinyl indie exclusive lacrado tk0m</div><div class="preco">R$ 539</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-my-chemical-romance-the-black-parade-2-lp-20th-anniversary-baby-pink-vinyl-lacrado-tk0m-155730276" target="_blank" rel="noopener" data-site="Enjoei" data-preco="799"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMjkxMDY1OC8yMDE2MWJjM2E3N2I3MDVlMWU0ODhjOTUwYmI2OWJkNS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp my chemical romance - the black parade 2-lp 20th anniversary baby pink vinyl lacrado tk0m</div><div class="preco">R$ 799</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-suede-coming-up-30th-anniversary-colored-vinyl-indie-exclusive-lacrado-the-london-suede-tk0m-155008524" target="_blank" rel="noopener" data-site="Enjoei" data-preco="479"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMjkxMDY1OC8xZGVlYTc0MjljYjAwZGU4Y2NjMGIzZDdiNTBmMTFjMi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp suede - coming up 30th anniversary colored vinyl indie exclusive lacrado / the london suede tk0m</div><div class="preco">R$ 479</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-excelsior-a-maquina-do-som-vol-6-156268382" target="_blank" rel="noopener" data-site="Enjoei" data-preco="33"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny9mOGFhZWRlZDIxNjQ5MzlmMzhlMGQyN2RmMDYyMjJlYy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil excelsior a máquina do som vol 6</div><div class="preco">R$ 33</div><div class="extra">de R$ 35</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-vinil-a-turma-do-pirulito-em-ritmo-de-sao-joao-156649101" target="_blank" rel="noopener" data-site="Enjoei" data-preco="55"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83MjU3NDkvOTdjYjY2MmIwOTA5ZjI4ZDM1NTcxYmQwMTk4ZGIyMTguanBn" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp vinil a turma do pirulito em ritmo de são joão</div><div class="preco">R$ 55</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-fischer-chore-opernmelodien-155561719" target="_blank" rel="noopener" data-site="Enjoei" data-preco="27"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny8wZjIxYjU0ZDUxN2QzMDU1MmY2YWQ2NGU0NTczMDUwZS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil fischer chore opernmelodien</div><div class="preco">R$ 27</div><div class="extra">de R$ 30</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-la-pregunta-chameleon-1979-importado-156649164" target="_blank" rel="noopener" data-site="Enjoei" data-preco="129"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83MjU3NDkvYTUwMTdiYTNjOTkyYWNjZjg1YjBkNjM4ODdkNDEwNzYuanBn" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil la pregunta chameleon 1979 importado</div><div class="preco">R$ 129</div><div class="extra">de R$ 130</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-o-som-de-status-1976-abc-records-156649224" target="_blank" rel="noopener" data-site="Enjoei" data-preco="79"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83MjU3NDkvZjc3N2MzOWI4M2MxYjJhNGM1MTA4ZDJlYzEzMGViZDMuanBn" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil o som de status 1976 abc records</div><div class="preco">R$ 79</div><div class="extra">de R$ 80</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-os-grandes-sucessos-de-roberto-carlos-154612769" target="_blank" rel="noopener" data-site="Enjoei" data-preco="26"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny80ZGZhMDUyZjIzZTJmMWZlMzhiY2I3NjE3MWJlNGYxZS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil os grandes sucessos de roberto carlos</div><div class="preco">R$ 26</div><div class="extra">de R$ 30</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-lua-cheia-de-amor-149108033" target="_blank" rel="noopener" data-site="Enjoei" data-preco="24"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny9iM2ViOTcwYzE5YWViYjMwNjg5ZWY2NTJjZjVhMzVlNy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp lua cheia de amor</div><div class="preco">R$ 24</div><div class="extra">de R$ 35</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-vinil-o-casarao-trilha-sonora-novela-som-livre-156649333" target="_blank" rel="noopener" data-site="Enjoei" data-preco="69"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83MjU3NDkvODUxYWFhMDNiMDM5Y2U2YWE2NGE2YmI3MTFkZjQ4OGQuanBn" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp vinil o casarão trilha sonora novela som livre</div><div class="preco">R$ 69</div><div class="extra">de R$ 75</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-roberto-carlos-1973-cbs-155665528" target="_blank" rel="noopener" data-site="Enjoei" data-preco="27"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny84NWUzMjU3MzIzMDQ2MzgzYTAwZDA0NDE2ODk0NDQ5ZC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil roberto carlos 1973 cbs</div><div class="preco">R$ 27</div><div class="extra">de R$ 30</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-vinil-prefab-sprout-two-wheels-good-156739549" target="_blank" rel="noopener" data-site="Enjoei" data-preco="130"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8yMzc1NzgxMC9mMWJmZmMxYzgxNThmZGFhOTA2NDI3Y2I5ZjI0MjY1ZC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco vinil prefab sprout two wheels good</div><div class="preco">R$ 130</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-lp-jovem-pan-fm-forever-156304014" target="_blank" rel="noopener" data-site="Enjoei" data-preco="50"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny9kNTEyMzczNjdjYjJjNGZmOWFlMjZhM2M2MzI3ZTNhNi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil lp jovem pan fm forever</div><div class="preco">R$ 50</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-compacto-vinil-cha-cha-cha-pepe-luiz-154863504" target="_blank" rel="noopener" data-site="Enjoei" data-preco="75"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNjY2NzY2OS8yMTIzZGIwYTg2MzIzYTBkMjg3ZTM2MDM2MDljYmMwMi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco compacto vinil cha cha cha pepe luiz</div><div class="preco">R$ 75</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-festa-dos-bichos-peralta-156575193" target="_blank" rel="noopener" data-site="Enjoei" data-preco="50"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNjY2NzY2OS8yNDczNGUwMTkxNGZjM2Q1Y2I5NzU3ZTJjMjVkYTBhYS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil festa dos bichos peralta</div><div class="preco">R$ 50</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-compacto-sarita-montiel-la-violetera-154988683" target="_blank" rel="noopener" data-site="Enjoei" data-preco="19"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNjY2NzY2OS8xNWNlNGFjODgyNmU0ZTRmZWIzYzk4MTliNWI4Y2I3My5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco compacto sarita montiel la violetera</div><div class="preco">R$ 19</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-vinil-beatles-forever-1972-156575415" target="_blank" rel="noopener" data-site="Enjoei" data-preco="100"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNjY2NzY2OS9mODhhMjlhM2YzNjE5YTBhNTc4NTA2ODI2YmRkNGZiNC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco vinil beatles forever 1972</div><div class="preco">R$ 100</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-compacto-vinil-adamo-odeon-1969-154993545" target="_blank" rel="noopener" data-site="Enjoei" data-preco="29"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNjY2NzY2OS8wYmZiM2U3OGQ2YTVmZTcyZTBlMDRkZTI1YWU1ZWRhYS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco compacto vinil adamo odeon 1969</div><div class="preco">R$ 29</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/compacto-vinil-alcione-gostoso-veneno-1979-156692789" target="_blank" rel="noopener" data-site="Enjoei" data-preco="39"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83MjU3NDkvYjg0ODMxZWVmNjgzZjdjMmJkZmY5YzczZmJkMzk5Y2UuanBn" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">compacto vinil alcione gostoso veneno 1979</div><div class="preco">R$ 39</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-a-flauta-magica-wolfgang-amadeus-mozart-146246077" target="_blank" rel="noopener" data-site="Enjoei" data-preco="22"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny8xYzI4ZDczZjMwZjJkMjJmZTFjYjk2ZTViNzhlMjFlYi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp a flauta mágica wolfgang amadeus mozart</div><div class="preco">R$ 22</div><div class="extra">de R$ 40</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-e-jesus-quem-vai-a-frente-vol-1-153708478" target="_blank" rel="noopener" data-site="Enjoei" data-preco="19"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny9jYjU1OTNhN2QxNTBkZDNjMWY0NzhmMTJmMzBjMzU0ZC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil é jesus quem vai a frente vol 1</div><div class="preco">R$ 19</div><div class="extra">de R$ 25</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-switched-on-banjo-earl-snead-country-music-147003412" target="_blank" rel="noopener" data-site="Enjoei" data-preco="19"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny80NTUzOWI2YjJlMDAyNzVhZDEwZjQ1MjEyZjI3ZWNjNi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp switched-on banjo earl snead country music</div><div class="preco">R$ 19</div><div class="extra">de R$ 29</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-lp-fogo-sobre-terra-internacional-153966950" target="_blank" rel="noopener" data-site="Enjoei" data-preco="25"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny8xODczMzBlMWY2ODQ0OGU5ZTI0YzQyMmQ4NzMwMzlkMS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil lp fogo sobre terra internacional</div><div class="preco">R$ 25</div><div class="extra">de R$ 33</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-lp-o-astro-internacional-trilha-sonora-156283738" target="_blank" rel="noopener" data-site="Enjoei" data-preco="29"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny84ZjAxNjQxN2M4MDgzNzFmYzZhNWE0MWFmMjY3MmZlZi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil lp o astro internacional trilha sonora</div><div class="preco">R$ 29</div><div class="extra">de R$ 30</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-the-best-of-the-sensational-nightingales-155731648" target="_blank" rel="noopener" data-site="Enjoei" data-preco="39"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny9hNDU2MzFiZWE5YjVjODJhMWM4M2YyYjFlYWFjMDVhNy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil the best of the sensational nightingales</div><div class="preco">R$ 39</div><div class="extra">de R$ 45</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/anos-dourados-minisserie-trilha-sonora-156681799" target="_blank" rel="noopener" data-site="Enjoei" data-preco="25"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xNzY2NzYxNy8yOTdlYWZlZTIzYWEwM2RjMjFmMTdiNTg2M2E5ODg1Mi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">anos dourados minissérie trilha sonora</div><div class="preco">R$ 25</div><div class="extra">de R$ 38</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-vinil-jimi-hendrix-la-grande-storia-del-rock-156617125" target="_blank" rel="noopener" data-site="Enjoei" data-preco="140"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MzIzODg3MS8wMjQwMmZlNDVkYmI3ODg0M2ZhZWUwNTI5MWU2YzQ1Zi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco vinil jimi hendrix la grande storia del rock</div><div class="preco">R$ 140</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lote-5-discos-de-vinil-lp-variados-aleatorios-156118014" target="_blank" rel="noopener" data-site="Enjoei" data-preco="30"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xNjI4ODMxMS84ZDQ0MGM5ZTBlNjQ5MGE1M2JmNGZkNDE0NGQxMjc3Ni5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lote 5 discos de vinil lp variados aleatórios</div><div class="preco">R$ 30</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-karaoke-87-sucessos-sertanejos-155732381" target="_blank" rel="noopener" data-site="Enjoei" data-preco="26"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny8wY2ZiY2IyNDUwYzJlMTM2MGJhZmU3MDllYTgxMmE5Mi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil karaokê 87 sucessos sertanejos</div><div class="preco">R$ 26</div><div class="extra">de R$ 29</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-lp-mexicoracao-copa-86-154987484" target="_blank" rel="noopener" data-site="Enjoei" data-preco="32"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MTQ0MjI0Ny8zNTAyNmM0NTUyZWRhOTgwNjMzMGJkYzBhNDdmM2Q0Yi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil lp mexicoração copa 86</div><div class="preco">R$ 32</div><div class="extra">de R$ 35</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-roberto-carlos-1982-156032328" target="_blank" rel="noopener" data-site="Enjoei" data-preco="20"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8yMTQ4NTk4Ny83OGE0YmY5NzgwMmNhNTVjOTQ0ODlkMGQwNmY4NDkzNC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil roberto carlos 1982</div><div class="preco">R$ 20</div><div class="extra">de R$ 22</div></div></a></div></section><section class="tom-1" data-site="Estação Cultural"><h2>Estação Cultural <span>011</span></h2><div class="grade"><a class="card tom-1" href="https://estacaocultural.com.br/produto/joe-cocker-i-cant-stand-a-little-rain-c-encarte-joe-cocker/34590778/2063593" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="72.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34590778.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">JOE COCKER = I CANT STAND A LITTLE RAIN = C/ENCARTE — JOE COCKER</div><div class="preco">R$ 72,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/caetano-veloso-outras-palavras-c-encarte-caetano-veloso/34590258/2063457" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="72.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34590258.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">CAETANO VELOSO = OUTRAS PALAVRAS = C/ENCARTE — CAETANO VELOSO</div><div class="preco">R$ 72,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/riff-raff-times-lost-riff-raff/34590136/2063435" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="135.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34590136.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">RIFF RAFF = TIMES LOST = — RIFF RAFF</div><div class="preco">R$ 135,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/the-walkers-theres-no-more-corn-on-the-brasos-the-walkers/34589868/2063355" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="135.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34589868.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">THE WALKERS = THERES NO MORE CORN ON THE BRASOS = — THE WALKERS</div><div class="preco">R$ 135,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/sparks-propaganda-sparks/34589756/2063328" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="90.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34589756.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">SPARKS = PROPAGANDA = — SPARKS</div><div class="preco">R$ 90,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/vernon-burch-ill-be-your-sunshine-vernon-burch/34589690/2063310" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="90.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34589690.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">VERNON BURCH = ILL BE YOUR SUNSHINE = — VERNON BURCH</div><div class="preco">R$ 90,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/isaac-hayes-truck-turner-ost-1-edicao-br-isaac-hayes/34589594/2063271" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="180.00"><div class="capa"><img src="https://estacaocultural.com.br/imagens/img_indisponivel.gif" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">ISAAC HAYES = TRUCK TURNER = OST = (1 EDIÇÃO BR) — ISAAC HAYES</div><div class="preco">R$ 180,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/tracy-chapman-crossroads-tracy-chapman/34589516/2063270" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="72.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34589516.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">TRACY CHAPMAN = CROSSROADS = — TRACY CHAPMAN</div><div class="preco">R$ 72,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/ze-tapera-e-teodoro-na-rota-do-sucesso-ze-tapera-e-teodoro/34589463/2063244" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="63.00"><div class="capa"><img src="https://estacaocultural.com.br/imagens/img_indisponivel.gif" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">ZÈ TAPERA E TEODORO = NA ROTA DO SUCESSO = — ZÉ TAPERA E TEODORO</div><div class="preco">R$ 63,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/ze-tapera-e-teodoro-na-rota-do-sucesso-ze-tapera-e-teodoro/34589432/2063243" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="63.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34589432.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">ZÈ TAPERA E TEODORO = NA ROTA DO SUCESSO = — ZÉ TAPERA E TEODORO</div><div class="preco">R$ 63,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a><a class="card tom-1" href="https://estacaocultural.com.br/produto/three-dog-night-hard-labor-three-dog-night/34589209/2063208" target="_blank" rel="noopener" data-site="Estação Cultural" data-preco="135.00"><div class="capa"><img src="https://estacaocultural.com.br/controle/arquivo/34589209.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Estação Cultural</div><div class="titulo">THREE DOG NIGHT = HARD LABOR = — THREE DOG NIGHT</div><div class="preco">R$ 135,00</div><div class="extra">Condição: Usado · Estação Cultural I - São José do Rio Preto</div></div></a></div></section><section class="tom-2" data-site="Made in Quebrada"><h2>Made in Quebrada <span>044</span></h2><div class="grade"><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-rodrigo-ogi-x-nill-manual-para-nao-desaparecer-fysh6/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="190.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/1-e691e2705b8516d69417966538670486-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">Lp Disco de Vinil Rodrigo Ogi x niLL - Manual para não desaparecer</div><div class="preco">R$190,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-twenty-one-pilots-scaled-and-icy-o4o0n/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="290.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/1000764284-10462a1201e160cbe717958065263569-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">Lp Disco de Vinil Twenty One Pilots Scaled and Icy</div><div class="preco">R$290,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-matuto-s-a-terra-vermelha-do-interior-pro-interior-ifgi7/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="199.90"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/1-a38b7494cf0a19bb1f17956263948390-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Matuto S.A. - Terra Vermelha: do interior pro interior</div><div class="preco">R$199,90</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-rock-garagem/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="190.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_135536-7f2fa4c44d7a426c9717945848656271-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Rock Garagem</div><div class="preco">R$190,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-quinteto-armorial-do-romance-ao-galope-nordestino/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="140.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_135656-8a5f1877c39a30d18517945848841130-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Quinteto Armorial Do Romance Ao Galope Nordestino</div><div class="preco">R$140,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-paralamas-do-sucesso-big-bang/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="85.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_135823-34a40966887b2b5bc817945849245266-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Paralamas do Sucesso Big Bang</div><div class="preco">R$85,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-paralamas-do-sucesso/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="80.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_140011-e9249386b009ab352717945869162655-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Paralamas do Sucesso</div><div class="preco">R$80,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-nara-leao-meus-sonhos-dourados/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="50.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_140615-bf24c7050c6fdbda9d17945869346777-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Nara Leão Meus Sonhos Dourados</div><div class="preco">R$50,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-milton-nascimento-a-barca-dos-amantes/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="65.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_140720-c3784f3129ce5b800e17945869509094-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Milton Nascimento A Barca Dos Amantes</div><div class="preco">R$65,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-milton-nascimento-anima/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="65.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_140905-ab3335054d8098ed4917945871126863-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Milton Nascimento Anima</div><div class="preco">R$65,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-marines-desabafo/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="85.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_141033-b78aaedd96c5afcdad17945871311629-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Marinês Desabafo</div><div class="preco">R$85,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-max-de-castro-samba-raro1/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="280.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_141613-f6bdb5e77cf04e857717945871502443-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Max de Castro Samba Raro</div><div class="preco">R$280,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-zero-carne-humana/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="90.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_141935-bb477049ee67d4e25617945871886875-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Zero Carne Humana</div><div class="preco">R$90,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-ultraje-a-rigor-sexo/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="60.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_115816-dcded5c0fe4d53417d17945878564172-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Ultraje A Rigor Sexo!!</div><div class="preco">R$60,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-tim-maia-19851/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="75.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_134107-cd89bad1da71a1243117945878996828-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Tim Maia 1985</div><div class="preco">R$75,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-tim-maia-interpreta-classicos-da-bossa-nova/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="85.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_134204-56ec14caf010679fb017945879416482-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Tim Maia Interpreta Clássicos da Bossa Nova</div><div class="preco">R$85,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-sivuca-onca-caetana/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="90.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_134305-8d515d304aafdacf1a17945879762936-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Sivuca Onça Caetana</div><div class="preco">R$90,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-simone-cigarra/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="50.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_134400-54ca388cf58348ef1917945880225854-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Simone Cigarra</div><div class="preco">R$50,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-maria-bethania-talisma/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="60.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_134905-fa6a17ca25f199917f17945881001168-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Maria Bethânia Talismã</div><div class="preco">R$60,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-martinho-da-vila-sentimentos/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="60.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_114543-cc62b0c1a416735b2017945881245928-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Martinho Da Vila Sentimentos</div><div class="preco">R$60,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-joelho-de-porco-18-anos-sem-sucesso/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="95.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_114734-829b4cbd699c81bb3e17945881504869-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Joelho de Porco 18 Anos Sem Sucesso</div><div class="preco">R$95,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-joao-bosco-gagabiro/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="75.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_114927-12c53c4bcfb67f0e6017945881710346-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil João Bosco Gagabirô</div><div class="preco">R$75,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-hector-costita-1981/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="160.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_115112-8df75510ee5919e9e517945881942639-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Hector Costita 1981</div><div class="preco">R$160,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-guilherme-arantes-1982/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="80.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_115312-8501d08e20c47cb7c217945882210992-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Guilherme Arantes 1982</div><div class="preco">R$80,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-flora-purim-everyday-everynight/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="95.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_115516-811f5f7d5726a33efb17945882434417-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Flora Purim Everyday, Everynight</div><div class="preco">R$95,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-elizeth-cardoso-zimbo-trio-jacob-do-bandolim/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="65.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_113311-bc2dc346b22c43eaf817945882686906-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Elizeth Cardoso, Zimbo Trio, Jacob do Bandolim</div><div class="preco">R$65,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-bebeto-nos-bailes-da-vida/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="95.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_113418-5ae1a738435b92245f17945882889222-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Bebeto Nos Bailes Da Vida</div><div class="preco">R$95,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-biquini-cavadao-ze/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="140.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_113520-4c0d9a2bc5c68db85a17945883090309-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Biquini Cavadão Zé</div><div class="preco">R$140,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-biafra-despertar/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="95.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_113707-e643052412326cb5f717945883471615-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Biafra Despertar</div><div class="preco">R$95,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-devo-dev-o-live/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="150.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_113852-9e16e0bbc649c1fea417945883686622-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil DEVO Dev-O Live</div><div class="preco">R$150,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-a-ha-stay-on-these-roads1/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="95.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_113953-a52c654422e8f8afb917945883940552-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil A-ha Stay On These Roads</div><div class="preco">R$95,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-maria-bethania-drama-3-ato/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="80.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261111_114405-51dcc5902ec27a689f17945884374861-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Maria Bethânia Drama 3° Ato</div><div class="preco">R$80,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-laurin-rinder-w-michael-lewis-seven-deadly-sins/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="90.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_184946-e3db482aa7eb5bbe8117942443256273-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Laurin Rinder &amp; W. Michael Lewis Seven Deadly Sins</div><div class="preco">R$90,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-charo-and-the-salsoul-orchestra-cuchi-cuchi/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="50.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_185049-d4a7a7ab3fedc46cf517942443521970-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Charo And The Salsoul Orchestra Cuchi-Cuchi</div><div class="preco">R$50,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-space-deliverance/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="80.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_185148-82b066b6e0e39fbf0b17942444118713-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Space Deliverance</div><div class="preco">R$80,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-aloe-blacc-good-things/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="390.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_185404-2340afad7f34a2988d17942444406267-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Aloe Blacc Good Things</div><div class="preco">R$390,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-the-best-of-george-benson/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="75.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_185618-5bfd84ed89ec96b9df17942444587275-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil The Best Of George Benson</div><div class="preco">R$75,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-thelma-houston-any-way-you-like-it/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="130.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_185730-6b68e53e48519252d217942444758300-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Thelma Houston Any Way You Like It</div><div class="preco">R$130,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-natalie-cole-inseparable/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="140.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_185852-d508e2d69a8757fdb317942445043231-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Natalie Cole Inseparable</div><div class="preco">R$140,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-ben-e-king-rough-edges/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="160.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_190023-d99ab6275a1864fc8f17942445422800-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Ben E. King Rough Edges</div><div class="preco">R$160,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-frank-sinatra-some-nice-things-ive-missed/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="50.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_190208-d7ea7d9f25e74a5cd417942445726351-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Frank Sinatra Some Nice Things I&#x27;ve Missed</div><div class="preco">R$50,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-scratch-perry-dub-syndicate-time-boom-x-de-devil-dead/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="150.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_190344-ab3de45be71bfd2f3517942445993361-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Scratch Perry &amp; Dub Syndicate Time Boom X De Devil Dead</div><div class="preco">R$150,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-oingo-boingo-dark-at-the-end-of-the-tunnel/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="90.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_190922-a7762800bc3faed0d817942447486241-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Oingo Boingo Dark At The End Of The Tunnel</div><div class="preco">R$90,00</div><div class="extra"></div></div></a><a class="card tom-2" href="https://www.madeinquebradadiscos.com.br/produtos/lp-disco-de-vinil-matt-bianco/" target="_blank" rel="noopener" data-site="Made in Quebrada" data-preco="160.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/946/116/products/20261104_191105-7171c053054504ba9c17942447794702-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Made in Quebrada</div><div class="titulo">LP Disco de Vinil Matt Bianco</div><div class="preco">R$160,00</div><div class="extra"></div></div></a></div></section><section class="tom-4" data-site="Sebo Casa Laranja"><h2>Sebo Casa Laranja <span>004</span></h2><div class="grade"><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-tim-maia-racional-vol-2-novo-1ihip/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="289.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/1000236725-4d31365eb22057b9e417970757344078-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">Lp Tim Maia - Racional vol.2 NOVO</div><div class="preco">R$289,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-tim-maia-racional-vol-1-novo-cztj3/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="289.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/1000236722-abfe2a5ef0884ba05217970755568363-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">Lp Tim Maia - Racional vol.1 NOVO</div><div class="preco">R$289,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/compacto-de-vinil-julia-the-royal-philarmonic-orchestra-1jdev/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="20.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-12-at-07-54-03-6b8f343c4c5d9c556117970753773987-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">Compacto De Vinil Julia - The Royal Philarmonic Orchestra</div><div class="preco">R$20,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/compacto-de-vinil-pedro-e-o-lobo-8yr5k/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="20.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-12-at-07-53-55-1-7b6d22df57a5f79f9217970752704371-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">Compacto De Vinil Pedro e o Lobo</div><div class="preco">R$20,00</div><div class="extra"></div></div></a></div></section><section class="tom-5" data-site="Sebo Nova Floresta"><h2>Sebo Nova Floresta <span>012</span></h2><div class="grade"><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34593263" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="250.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34593263_261211171955_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">George Michael - Faith</div><div class="preco">R$ 250,00</div><div class="extra">Cantor Internacional · Epic · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34593212" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="120.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34593212_261211171446_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">a-ha - East Of The Sun West Of The Moon</div><div class="preco">R$ 120,00</div><div class="extra">Rock Internacional · Warner · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34593149" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="100.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34593149_261211170907_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Herman&#x27;s Hermits - Best Of Herman&#x27;s Hermits</div><div class="preco">R$ 100,00</div><div class="extra">Rock Internacional · EMI · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34593103" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="70.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34593103_261211170531_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Elis Regina - Autógrafo De Sucessos-Elis Regina</div><div class="preco">R$ 70,00</div><div class="extra">Cantora Nacional · Philips · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34593058" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="200.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34593058_261211170123_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Oscar Peterson - Action</div><div class="preco">R$ 200,00</div><div class="extra">Jazz · MPS · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34592971" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="390.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34592971_261211165412_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Nazz - Nazz III | Importado</div><div class="preco">R$ 390,00</div><div class="extra">Rock Internacional · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34592768" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="100.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34592768_261211163551_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Jeff Beck With Terry Bozzio And Tony Hymas - Jeff Beck&#x27;s Guitar Shop</div><div class="preco">R$ 100,00</div><div class="extra">Blues · Epic · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34592699" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="190.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34592699_261211165252_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Emerson, Lake &amp; Palmer - Tarkus | Importado ( Edição Uruguaia)</div><div class="preco">R$ 190,00</div><div class="extra">Rock Internacional · Clave · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34592632" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="250.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34592632_261211165016_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">The Animals - The Animals On Tour</div><div class="preco">R$ 250,00</div><div class="extra">Rock Internacional · MGM · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34590084" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="70.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34590084_261211125402_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">World Party - Private Revolution</div><div class="preco">R$ 70,00</div><div class="extra">Rock Internacional · CBS · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34590069" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="400.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34590069_261211125126_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">Caravan - Waterloo Lily</div><div class="preco">R$ 400,00</div><div class="extra">Rock Internacional · Deram · Usado</div></div></a><a class="card tom-5" href="https://www.sebonovafloresta.com.br/site/produtos-interna.php?produto=34590029" target="_blank" rel="noopener" data-site="Sebo Nova Floresta" data-preco="290.00"><div class="capa"><img src="https://img.aglautomacao.com.br/4012/34590029_261211124748_1.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Nova Floresta</div><div class="titulo">The Animals - Animalization | Importado</div><div class="preco">R$ 290,00</div><div class="extra">Rock Internacional · MGM · Usado</div></div></a></div></section></div>
+<footer><div><strong>Dig Dig Dig!</strong><span class="versao">v1.14</span></div><span>Enjoei · Estação Cultural · Made in Quebrada · Marcondes Discos · Sebo Casa Laranja · Sebo Nova Floresta · Sebo do Messias · Sebo do Vinil</span></footer>
+</main>
+<script>
+// Filtros por site e faixa de preço, e ordem por preço. "Por site" mantém os
+// grupos; ordenar por preço junta tudo numa lista única.
+const estado = { site: '', faixa: '', ordem: '' };
+const secoes = document.getElementById('secoes'), lista = document.getElementById('lista');
+const cards = [...document.querySelectorAll('#secoes .card')];
+const preco = c => c.dataset.preco === '' ? null : parseFloat(c.dataset.preco);
+// Faixas sem buracos: centavos entre 50 e 51 caem em "51 a 100", e assim por diante.
+const FAIXAS = { ate50: p => p <= 50, '51a100': p => p > 50 && p <= 100, mais100: p => p > 100 };
+const passa = c => (!estado.site || c.dataset.site === estado.site)
+  && (!estado.faixa || (preco(c) !== null && FAIXAS[estado.faixa](preco(c))));
+
+function atualizar() {
+  const { ordem } = estado;
+  if (!ordem) {
+    lista.hidden = true; lista.replaceChildren(); secoes.hidden = false;
+    cards.forEach(c => c.hidden = !passa(c));
+    secoes.querySelectorAll('section').forEach(s => {
+      const visiveis = s.querySelectorAll('.card:not([hidden])').length;
+      s.hidden = visiveis === 0;
+      s.querySelector('h2 span').textContent = String(visiveis).padStart(3, '0');
+    });
+    if (!cards.some(passa)) { lista.innerHTML = '<p class="vazio">Nenhum disco nesse filtro.</p>'; lista.hidden = false; }
+    return;
+  }
+  const escolhidos = cards.filter(passa).sort((a, b) => {
+    const pa = preco(a), pb = preco(b);
+    if (pa === null) return 1; if (pb === null) return -1;  // sem preço vai pro fim
+    return ordem === 'asc' ? pa - pb : pb - pa;
+  });
+  lista.replaceChildren(...escolhidos.map(c => { const n = c.cloneNode(true); n.hidden = false; return n; }));
+  secoes.hidden = true; lista.hidden = false;
+  if (!escolhidos.length) lista.innerHTML = '<p class="vazio">Nenhum disco nesse filtro.</p>';
+}
+
+// Tema: alterna entre claro e escuro e lembra a escolha neste navegador.
+const raiz = document.documentElement, sistemaEscuro = matchMedia('(prefers-color-scheme: dark)');
+const temaAtual = () => raiz.dataset.theme || (sistemaEscuro.matches ? 'dark' : 'light');
+const marcarTema = () => {
+  raiz.dataset.temaEfetivo = temaAtual();
+  document.getElementById('tema').setAttribute('aria-pressed', temaAtual() === 'dark');
+};
+document.getElementById('tema').addEventListener('click', () => {
+  raiz.dataset.theme = temaAtual() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('digdigdig.tema', raiz.dataset.theme); } catch (e) {}
+  marcarTema();
+});
+sistemaEscuro.addEventListener('change', marcarTema);
+marcarTema();
+
+document.querySelectorAll('.menu').forEach(m => m.addEventListener('change', () => {
+  estado[m.dataset.chave] = m.value;
+  atualizar();
+}));
+
+document.querySelectorAll('.teclas').forEach(grupo => {
+  grupo.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    grupo.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    estado[grupo.dataset.chave] = b.dataset.valor;
+    atualizar();
+  });
+});
+
+// Botão Dig. Na página do servidor local (servidor.py, que responde em "estado"),
+// fala direto com ele. Na página publicada, manda "dig" para o tópico do ntfy que
+// o Mac escuta e acompanha pelo mesmo tópico os avisos inicio / progresso / fim.
+const dig = document.getElementById('dig'), gatilho = dig.dataset.gatilho;
+const ntfy = 'https://ntfy.sh/' + encodeURIComponent(gatilho);
+const pausa = ms => new Promise(ok => setTimeout(ok, ms));
+function mostrarDig(texto, {ocupado = false, erro = false, dica = ''} = {}) {
+  dig.hidden = false;
+  dig.disabled = ocupado;
+  dig.classList.toggle('erro', erro);
+  dig.textContent = texto;
+  dig.title = dica;
+}
+
+// --- barra de andamento, logo abaixo do topo (como no DigAmazon) ---
+// O Mac avisa a cada busca (um site/termo); entre um aviso e outro a barra
+// anda sozinha, no ritmo medido até ali.
+const SEG_POR_BUSCA = 8;  // ritmo esperado antes da primeira busca terminar
+const barra = document.getElementById('progresso'), linha = document.getElementById('status-dig');
+let andamento = null, relogio = null;
+function mostrarStatus(texto) { linha.hidden = !texto; linha.textContent = texto || ''; }
+function progresso(p) {
+  andamento = p;
+  barra.hidden = false;
+  if (!relogio) relogio = setInterval(desenharProgresso, 1000);
+  desenharProgresso();
+}
+function fimProgresso() {
+  clearInterval(relogio); relogio = null; andamento = null;
+  barra.hidden = true; mostrarStatus('');
+}
+function desenharProgresso() {
+  const p = andamento;
+  if (!p) return;
+  let pct, texto;
+  if (p.etapa === 'publicando') {
+    pct = 96; texto = p.texto || 'Pronto. Publicando o resultado…';
+  } else if (!p.total) {
+    pct = 2; texto = 'Abrindo o navegador…';
+  } else {
+    const ritmo = p.feitas > 0 ? Math.max(3, (p.quando - p.inicio) / 1000 / p.feitas) : SEG_POR_BUSCA;
+    const atual = Math.min(p.feitas + (Date.now() - p.quando) / 1000 / ritmo, p.feitas + .95);
+    const faltam = Math.max(5, Math.round((p.total - atual) * ritmo + 10));
+    pct = Math.max(2, atual / p.total * 92);
+    texto = `Cavando em ${p.site} · busca ${p.feitas + 1} de ${p.total} · faltam uns `
+      + (faltam < 60 ? `${faltam} s` : `${Math.round(faltam / 60)} min`);
+  }
+  barra.style.setProperty('--pct', pct.toFixed(1) + '%');
+  barra.setAttribute('aria-valuenow', Math.round(pct));
+  mostrarStatus(texto);
+}
+
+// --- página local ---
+async function lerEstado() {
+  const r = await fetch('estado', {cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function mostrarEstado(e) {
+  if (e.rodando) {
+    mostrarDig('Cavando…', {ocupado: true});
+    const p = e.progresso || {etapa: 'buscando', feitas: 0, total: 0, site: ''};
+    progresso({...p, inicio: Date.parse(e.inicio), quando: Date.parse(p.quando || e.inicio)});
+    return;
+  }
+  fimProgresso();
+  if (e.ok === false) mostrarDig('Falhou', {erro: true, dica: 'A última busca falhou — veja logs/buscador.log'});
+  else mostrarDig('Dig');
+}
+async function acompanharLocal() {
+  let e = await lerEstado();
+  mostrarEstado(e);
+  while (e.rodando) { await pausa(2000); e = await lerEstado(); mostrarEstado(e); }
+  if (e.ok) location.reload();
+}
+
+// --- página publicada ---
+async function avisosDesde(desde) {
+  const r = await fetch(`${ntfy}/json?poll=1&since=${desde}`, {cache: 'no-store'});
+  const texto = await r.text();
+  return texto.split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message');
+}
+const emAndamento = m => m === 'inicio' || m.startsWith('progresso:');
+function lerProgresso(aviso, inicio) {
+  // "progresso:3/10:buscando:Estante Virtual"
+  const [, conta = '0/0', etapa = 'buscando', ...site] = aviso.message.split(':');
+  const [feitas, total] = conta.split('/').map(Number);
+  return {etapa, feitas, total, site: site.join(':'), quando: aviso.time * 1000, inicio};
+}
+async function esperarPublicacao() {
+  // o GitHub leva cerca de 1 minuto para pôr no ar a página nova
+  mostrarDig('Publicando…', {ocupado: true});
+  progresso({etapa: 'publicando', texto: 'Pronto. O GitHub leva cerca de 1 minuto para pôr a página nova no ar…'});
+  const atual = document.querySelector('.barra').textContent;
+  for (let i = 0; i < 40; i++) {
+    await pausa(6000);
+    try {
+      const html = await (await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'})).text();
+      const nova = new DOMParser().parseFromString(html, 'text/html').querySelector('.barra');
+      if (nova && nova.textContent !== atual) return location.reload();
+    } catch (err) {}
+  }
+  location.reload();
+}
+async function acompanharOnline(desde) {
+  const limite = Date.now() + 15 * 60 * 1000;
+  let comecou = false;
+  while (Date.now() < limite) {
+    let avisos = [];
+    try { avisos = await avisosDesde(desde); } catch (err) {}
+    const ultimo = avisos.filter(m => m.message !== 'dig').pop();
+    const msg = ultimo?.message || '';
+    if (msg === 'fim:ok') return esperarPublicacao();
+    if (msg === 'fim:falha') {
+      fimProgresso();
+      return mostrarDig('Falhou', {erro: true, dica: 'A busca falhou no Mac — veja logs/buscador.log'});
+    }
+    if (msg === 'recente') {
+      mostrarDig('Já cavou', {ocupado: true, dica: 'Teve busca há menos de 10 minutos'});
+      mostrarStatus('Teve um Dig há menos de 10 minutos. Tente de novo daqui a pouco.');
+      await pausa(5000);
+      mostrarStatus('');
+      return mostrarDig('Dig');
+    }
+    if (emAndamento(msg)) {
+      comecou = true;
+      mostrarDig('Cavando…', {ocupado: true});
+      const inicio = (avisos.filter(m => m.message === 'inicio').pop() || ultimo).time * 1000;
+      progresso(lerProgresso(ultimo, inicio));
+    } else if (!comecou && Date.now() - desde * 1000 > 60000) {
+      mostrarDig('Na fila', {ocupado: true});
+      mostrarStatus('O Mac parece desligado ou dormindo. O pedido fica guardado e a busca roda quando ele acordar.');
+    }
+    await pausa(4000);
+  }
+  fimProgresso();
+  mostrarDig('Dig');
+}
+async function cavarOnline() {
+  const desde = Math.floor(Date.now() / 1000) - 2;
+  mostrarDig('Chamando…', {ocupado: true});
+  mostrarStatus('Chamando o Mac…');
+  try {
+    await fetch(ntfy, {method: 'POST', body: 'dig'});
+  } catch (err) {
+    mostrarStatus('');
+    return mostrarDig('Falhou', {erro: true, dica: 'Não consegui falar com o ntfy'});
+  }
+  acompanharOnline(desde);
+}
+
+let local = false;
+lerEstado().then(e => {
+  local = true;
+  mostrarEstado(e);
+  if (e.rodando) acompanharLocal();
+}).catch(async () => {
+  if (!gatilho) return;
+  mostrarDig('Dig');
+  // se já houver uma busca em andamento (pedida de outro aparelho), acompanha
+  try {
+    const desde = Math.floor(Date.now() / 1000) - 15 * 60;
+    const ultimo = (await avisosDesde(desde)).map(m => m.message).filter(m => emAndamento(m) || m.startsWith('fim:')).pop();
+    if (ultimo && emAndamento(ultimo)) acompanharOnline(desde);
+  } catch (err) {}
+});
+dig.addEventListener('click', async () => {
+  if (!local) return cavarOnline();
+  mostrarDig('Cavando…', {ocupado: true});
+  try {
+    await fetch('dig', {method: 'POST', headers: {'X-Dig': '1'}});
+    await acompanharLocal();
+  } catch (err) { fimProgresso(); mostrarDig('Falhou', {erro: true}); }
+});
+</script>
+</body></html>
