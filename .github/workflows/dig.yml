@@ -1,0 +1,13 @@
+# Botão "Dig" da página publicada: rodar este workflow só registra o pedido.
+# Quem faz a busca é o Mac (servidor.py), que confere a lista de execuções
+# deste workflow a cada ~30 s e roda o buscador quando aparece uma nova.
+# Só quem tem acesso de escrita ao repositório consegue rodá-lo.
+name: Dig
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  pedido:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Pedido de Dig registrado. O Mac roda a busca assim que vir este pedido."

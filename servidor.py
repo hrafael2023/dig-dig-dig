@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Servidor local do Dig Dig Dig!: mostra o relatório em http://127.0.0.1:8777
-e roda o buscador quando o botão "Dig" é apertado — na página local ou na
-página publicada, que avisa o Mac por um tópico do ntfy (gatilho= em
-publicacao.txt).
+e roda o buscador quando o botão "Dig" é apertado — na página local, ou na
+página publicada, que leva ao workflow "Dig" do GitHub (.github/workflows/dig.yml).
+O Mac confere a lista de execuções desse workflow a cada 30 s e roda a busca
+quando aparece uma nova (repositorio= em publicacao.txt).
 
 Atende só o próprio Mac (127.0.0.1) e só entrega o relatório, nunca os
 arquivos privados da pasta."""
@@ -13,48 +14,35 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.parse
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
 LOG = PASTA / "logs" / "buscador.log"
-ULTIMO = PASTA / "logs" / "gatilho-ultimo.txt"  # último aviso do ntfy já lido
+ULTIMO = PASTA / "logs" / "gatilho-github.txt"  # última execução do workflow Dig já atendida
 PROGRESSO = PASTA / "logs" / "progresso.json"  # buscar.py anota aqui em que busca está
 PORTA = 8777
-NTFY = "https://ntfy.sh"
-INTERVALO = dt.timedelta(minutes=10)  # mínimo entre buscas pedidas pela página pública
+GITHUB = "https://api.github.com"
+ESPERA = 30  # segundos entre uma conferência e outra no GitHub
 
 estado = {"rodando": False, "inicio": None, "fim": None, "ok": None, "progresso": None}
 trava = threading.Lock()
 
 
-def ler_gatilho():
+def ler_repositorio():
+    """"dono/nome" do repositório onde está o workflow Dig."""
     for linha in (PASTA / "publicacao.txt").read_text(encoding="utf-8").splitlines():
         chave, _, valor = linha.partition("=")
-        if chave.strip() == "gatilho":
+        if chave.strip() == "repositorio":
             return valor.strip()
     return ""
 
 
-def avisar(texto):
-    """Conta à página publicada como está a busca, pelo mesmo tópico do gatilho."""
-    topico = ler_gatilho()
-    if not topico:
-        return
-    try:
-        urllib.request.urlopen(urllib.request.Request(
-            f"{NTFY}/{urllib.parse.quote(topico)}", data=texto.encode(), method="POST"), timeout=20).close()
-    except Exception as e:
-        print(f"falha ao avisar o ntfy: {e}", file=sys.stderr)
-
-
 def cavar():
     """Roda buscar.py até o fim, anotando o resultado em `estado`. Enquanto ele
-    roda, repassa o andamento (progresso.json) para a página local, por `estado`,
-    e para a publicada, pelo ntfy ("progresso:3/10:buscando:Enjoei")."""
-    avisar("inicio")
+    roda, repassa o andamento (progresso.json) para a página local, por `estado`."""
     LOG.parent.mkdir(exist_ok=True)
     PROGRESSO.unlink(missing_ok=True)
     visto = None
@@ -74,21 +62,15 @@ def cavar():
             visto = andamento
             with trava:
                 estado["progresso"] = andamento
-            avisar(f'progresso:{andamento["feitas"]}/{andamento["total"]}:{andamento["etapa"]}:{andamento["site"]}')
     with trava:
         estado.update(rodando=False, fim=dt.datetime.now().isoformat(timespec="seconds"),
                       ok=processo.returncode == 0, progresso=None)
-    avisar("fim:ok" if processo.returncode == 0 else "fim:falha")
 
 
-def pedir_dig(remoto):
-    """Começa uma busca, se nenhuma estiver rodando. Pedidos da página pública
-    (remoto) respeitam o intervalo mínimo; os da página local, não."""
+def pedir_dig():
+    """Começa uma busca, se nenhuma estiver rodando."""
     with trava:
         if estado["rodando"]:
-            return
-        if remoto and estado["inicio"] and dt.datetime.now() - dt.datetime.fromisoformat(estado["inicio"]) < INTERVALO:
-            threading.Thread(target=avisar, args=("recente",), daemon=True).start()
             return
         estado.update(rodando=True, inicio=dt.datetime.now().isoformat(timespec="seconds"),
                       fim=None, ok=None, progresso=None)
@@ -96,30 +78,42 @@ def pedir_dig(remoto):
 
 
 def escutar():
-    """Fica ligado no tópico do gatilho. Se a conexão cair (Mac dormindo, rede),
-    reconecta e recebe também os pedidos feitos enquanto estava fora."""
+    """Confere a cada 30 s as execuções do workflow Dig no GitHub. Uma execução
+    mais nova que a última atendida vira uma busca; várias feitas enquanto o Mac
+    dormia viram uma só. O repositório é público, então não precisa de senha, e
+    a consulta usa ETag: quando nada mudou o GitHub responde 304, que não gasta
+    o limite de consultas sem login (60 por hora)."""
+    etag = ""
     while True:
-        topico = ler_gatilho()
-        if not topico:
+        repo = ler_repositorio()
+        if not repo:
             time.sleep(60)
             continue
-        desde = ULTIMO.read_text().strip() if ULTIMO.exists() else str(int(time.time()))
+        url = f"{GITHUB}/repos/{repo}/actions/workflows/dig.yml/runs?event=workflow_dispatch&per_page=1"
+        cabecalhos = {"Accept": "application/vnd.github+json", "User-Agent": "dig-dig-dig"}
+        if etag:
+            cabecalhos["If-None-Match"] = etag
+        pedido = urllib.request.Request(url, headers=cabecalhos)
         try:
-            url = f"{NTFY}/{urllib.parse.quote(topico)}/json?since={urllib.parse.quote(desde)}"
-            # o ntfy manda um "keepalive" a cada ~45 s; sem nada em 2 min, a conexão morreu
-            with urllib.request.urlopen(url, timeout=120) as resposta:
-                for linha in resposta:
-                    msg = json.loads(linha)
-                    if msg.get("event") != "message":
-                        continue
-                    ULTIMO.parent.mkdir(exist_ok=True)
-                    ULTIMO.write_text(msg["id"])
-                    if msg.get("message", "").strip().lower() == "dig":
-                        print(f"Dig pedido pela página publicada ({dt.datetime.now():%d/%m %H:%M})", file=sys.stderr)
-                        pedir_dig(remoto=True)
+            with urllib.request.urlopen(pedido, timeout=30) as resposta:
+                etag = resposta.headers.get("ETag", "")
+                execucoes = json.load(resposta).get("workflow_runs", [])
+            if execucoes:
+                mais_nova = str(execucoes[0]["id"])
+                atendida = ULTIMO.read_text().strip() if ULTIMO.exists() else ""
+                ULTIMO.parent.mkdir(exist_ok=True)
+                ULTIMO.write_text(mais_nova)
+                # na primeira vez só anota onde está, para não atender pedidos antigos
+                if atendida and int(mais_nova) > int(atendida):
+                    print(f"Dig pedido pelo GitHub ({dt.datetime.now():%d/%m %H:%M})", file=sys.stderr)
+                    pedir_dig()
+        except urllib.error.HTTPError as e:
+            if e.code != 304:  # 304: nada novo
+                print(f"GitHub: {e}; tentando de novo em 5 min", file=sys.stderr)
+                time.sleep(300)
         except Exception as e:
-            print(f"ntfy: {e}; reconectando", file=sys.stderr)
-            time.sleep(15)
+            print(f"GitHub: {e}", file=sys.stderr)
+        time.sleep(ESPERA)
 
 
 class Pedido(BaseHTTPRequestHandler):
@@ -151,7 +145,7 @@ class Pedido(BaseHTTPRequestHandler):
         # o que este servidor nunca concede; só a própria página consegue disparar.
         if self.path != "/dig" or self.headers.get("X-Dig") != "1":
             return self.responder(403, b"{}")
-        pedir_dig(remoto=False)
+        pedir_dig()
         with trava:
             self.responder(202, json.dumps(estado).encode())
 
