@@ -98,9 +98,10 @@ def escutar():
             with urllib.request.urlopen(pedido, timeout=30) as resposta:
                 etag = resposta.headers.get("ETag", "")
                 execucoes = json.load(resposta).get("workflow_runs", [])
-            if execucoes:
-                mais_nova = str(execucoes[0]["id"])
-                atendida = ULTIMO.read_text().strip() if ULTIMO.exists() else ""
+            # sem nenhuma execução ainda, o ponto de partida é "0": a primeira já conta
+            mais_nova = str(execucoes[0]["id"]) if execucoes else "0"
+            atendida = ULTIMO.read_text().strip() if ULTIMO.exists() else ""
+            if mais_nova != atendida:
                 ULTIMO.parent.mkdir(exist_ok=True)
                 ULTIMO.write_text(mais_nova)
                 # na primeira vez só anota onde está, para não atender pedidos antigos
