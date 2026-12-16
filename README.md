@@ -16,7 +16,7 @@ no celular pelo ntfy.
   apertado: na página local (http://127.0.0.1:8777) ou na publicada, que abre
   o workflow **Dig** no GitHub (`.github/workflows/dig.yml`, repositório em
   `repositorio=` de `publicacao.txt`). Lá se toca em "Run workflow"; o Mac
-  confere as execuções a cada 30 s e roda a busca. O Mac precisa estar ligado.
+  confere as execuções a cada 75 s e roda a busca. O Mac precisa estar ligado.
 - `instalar-servidor.sh` — deixa o servidor sempre ligado no macOS
 - `credenciais.exemplo.txt`, `notificacao.exemplo.txt` — modelos dos arquivos
   privados (os reais ficam fora do git)

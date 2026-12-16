@@ -376,7 +376,7 @@ document.querySelectorAll('.teclas').forEach(grupo => {
 // Botão Dig. Na página do servidor local (servidor.py, que responde em "estado"),
 // fala direto com ele. Na página publicada, abre o workflow "Dig" no GitHub
 // (data-gatilho = "dono/repositório"): lá você toca em "Run workflow", o Mac vê o
-// pedido em até 30 s e roda a busca; esta página recarrega quando sai o resultado.
+// pedido em até 75 s e roda a busca; esta página recarrega quando sai o resultado.
 const dig = document.getElementById('dig'), gatilho = dig.dataset.gatilho;
 const WORKFLOW = `https://github.com/${gatilho}/actions/workflows/dig.yml`;
 const EXECUCOES = `https://api.github.com/repos/${gatilho}/actions/workflows/dig.yml/runs?event=workflow_dispatch&per_page=1`;
@@ -455,7 +455,7 @@ async function acompanharLocal() {
 }
 
 // --- página publicada ---
-const ESTIMADO = 180;  // segundos, do pedido até a página nova estar no ar
+const ESTIMADO = 240;  // segundos, do pedido até a página nova estar no ar
 async function ultimoPedido() {
   // API pública do GitHub, sem login (60 consultas por hora por aparelho)
   const r = await fetch(EXECUCOES, {cache: 'no-store', headers: {Accept: 'application/vnd.github+json'}});
@@ -490,7 +490,7 @@ async function acompanharOnline(clique, pedido = 0) {
     if (!pedido) texto = passou < 180
       ? 'Toque em "Run workflow" na página do GitHub que abriu. Esta página espera o resultado.'
       : 'Ainda não vi o pedido no GitHub. Ele só conta depois de tocar em "Run workflow".';
-    else if (passou < 6 * 60) texto = `Pedido às ${hora(pedido)}. O Mac começa em até 30 s; a página recarrega sozinha quando o resultado sair.`;
+    else if (passou < 6 * 60) texto = `Pedido às ${hora(pedido)}. O Mac começa em até 1 min e pouco; a página recarrega sozinha quando o resultado sair.`;
     else texto = 'O Mac parece desligado ou dormindo. O pedido fica guardado e a busca roda quando ele acordar.';
     progresso({etapa: 'esperando', inicio: desde, estimado: ESTIMADO, texto});
     if (pedido) {  // a página nova já está no ar?

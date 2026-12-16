@@ -2,7 +2,7 @@
 """Servidor local do Dig Dig Dig!: mostra o relatório em http://127.0.0.1:8777
 e roda o buscador quando o botão "Dig" é apertado — na página local, ou na
 página publicada, que leva ao workflow "Dig" do GitHub (.github/workflows/dig.yml).
-O Mac confere a lista de execuções desse workflow a cada 30 s e roda a busca
+O Mac confere a lista de execuções desse workflow a cada 75 s e roda a busca
 quando aparece uma nova (repositorio= em publicacao.txt).
 
 Atende só o próprio Mac (127.0.0.1) e só entrega o relatório, nunca os
@@ -25,7 +25,7 @@ ULTIMO = PASTA / "logs" / "gatilho-github.txt"  # última execução do workflow
 PROGRESSO = PASTA / "logs" / "progresso.json"  # buscar.py anota aqui em que busca está
 PORTA = 8777
 GITHUB = "https://api.github.com"
-ESPERA = 30  # segundos entre uma conferência e outra no GitHub
+ESPERA = 75  # segundos entre conferências: sem login, o GitHub aceita 60 consultas por hora
 
 estado = {"rodando": False, "inicio": None, "fim": None, "ok": None, "progresso": None}
 trava = threading.Lock()
@@ -78,11 +78,11 @@ def pedir_dig():
 
 
 def escutar():
-    """Confere a cada 30 s as execuções do workflow Dig no GitHub. Uma execução
+    """Confere a cada 75 s as execuções do workflow Dig no GitHub. Uma execução
     mais nova que a última atendida vira uma busca; várias feitas enquanto o Mac
-    dormia viram uma só. O repositório é público, então não precisa de senha, e
-    a consulta usa ETag: quando nada mudou o GitHub responde 304, que não gasta
-    o limite de consultas sem login (60 por hora)."""
+    dormia viram uma só. O repositório é público, então não precisa de senha;
+    sem login o GitHub aceita 60 consultas por hora (até as respondidas com 304),
+    daí o intervalo. Se o limite acabar, espera ele renovar."""
     etag = ""
     while True:
         repo = ler_repositorio()
@@ -109,7 +109,11 @@ def escutar():
                     print(f"Dig pedido pelo GitHub ({dt.datetime.now():%d/%m %H:%M})", file=sys.stderr)
                     pedir_dig()
         except urllib.error.HTTPError as e:
-            if e.code != 304:  # 304: nada novo
+            if e.code in (403, 429) and e.headers.get("X-RateLimit-Remaining") == "0":
+                renova = int(e.headers.get("X-RateLimit-Reset", "0")) - time.time()
+                print(f"GitHub: limite de consultas acabou; esperando {max(renova, 60) / 60:.0f} min", file=sys.stderr)
+                time.sleep(max(renova, 60))
+            elif e.code != 304:  # 304: nada novo
                 print(f"GitHub: {e}; tentando de novo em 5 min", file=sys.stderr)
                 time.sleep(300)
         except Exception as e:

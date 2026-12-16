@@ -5,5 +5,5 @@ pagina=https://hrafael2023.github.io/dig-dig-dig/
 
 # Repositório do workflow "Dig" (.github/workflows/dig.yml): o botão Dig da
 # página publicada leva até ele, e o servidor do Mac (servidor.py) confere as
-# execuções a cada 30 s. Só quem tem acesso de escrita ao repositório roda o workflow.
+# execuções a cada 75 s. Só quem tem acesso de escrita ao repositório roda o workflow.
 repositorio=hrafael2023/dig-dig-dig
