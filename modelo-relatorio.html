@@ -521,11 +521,44 @@ lerEstado().then(e => {
     if (t > feitaEm() + 60000 && Date.now() - t < 20 * 60 * 1000) acompanharOnline(t, t);
   } catch (err) {}
 });
-dig.addEventListener('click', async () => {
-  if (!local) {
-    window.open(WORKFLOW, '_blank', 'noopener');
-    return acompanharOnline(Date.now());
+// Token do GitHub (fine-grained, só "Actions: write" neste repositório), guardado
+// só neste aparelho (localStorage), nunca na página. Com ele o botão dispara o
+// workflow direto pela API; sem ele, abre a página do workflow no GitHub.
+const CHAVE_TOKEN = 'dig-token-github';
+const lerToken = () => { try { return localStorage.getItem(CHAVE_TOKEN) || ''; } catch (e) { return ''; } };
+const guardarToken = v => { try { v ? localStorage.setItem(CHAVE_TOKEN, v) : localStorage.removeItem(CHAVE_TOKEN); } catch (e) {} };
+async function pedirPelaApi(token) {
+  const r = await fetch(`https://api.github.com/repos/${gatilho}/actions/workflows/dig.yml/dispatches`, {
+    method: 'POST', body: JSON.stringify({ref: 'main'}),
+    headers: {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token},
+  });
+  return r.status;  // 204 = pedido registrado
+}
+async function cavarOnline() {
+  let token = lerToken();
+  if (!token) {
+    token = (prompt('Para o Dig disparar direto, cole aqui o token do GitHub (só uma vez neste aparelho).\n'
+      + 'Deixe em branco para abrir a página do GitHub e rodar o workflow por lá.') || '').trim();
+    if (!token) {
+      window.open(WORKFLOW, '_blank', 'noopener');
+      return acompanharOnline(Date.now());
+    }
   }
+  mostrarDig('Chamando…', {ocupado: true});
+  let status = 0;
+  try { status = await pedirPelaApi(token); } catch (err) {}
+  if (status === 204) {
+    guardarToken(token);
+    return acompanharOnline(Date.now(), Date.now());
+  }
+  if (status === 401 || status === 403 || status === 404) {
+    guardarToken('');  // token vencido, apagado ou sem a permissão: pede outro no próximo toque
+    return mostrarDig('Falhou', {erro: true, dica: 'O GitHub recusou o token. Toque de novo para colar outro.'});
+  }
+  mostrarDig('Falhou', {erro: true, dica: 'Não consegui falar com o GitHub. Tente de novo.'});
+}
+dig.addEventListener('click', async () => {
+  if (!local) return cavarOnline();
   mostrarDig('Cavando…', {ocupado: true});
   try {
     await fetch('dig', {method: 'POST', headers: {'X-Dig': '1'}});
