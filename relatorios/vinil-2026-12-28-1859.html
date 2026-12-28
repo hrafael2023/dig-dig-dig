@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dig Dig Dig!</title>
+<script>
+  // aplica o tema escolhido antes de pintar a página, para não piscar
+  try { const t = localStorage.getItem("digdigdig.tema"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317312f'/%3E%3Ccircle cx='24' cy='24' r='14' fill='%23fff'/%3E%3Ccircle cx='24' cy='24' r='4' fill='%2317312f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap" rel="stylesheet">
+<style>
+/* Dig Dig Dig! — no design system do FootyLogos: DM Sans, verde-escuro sobre
+   cinza-esverdeado, painéis brancos com borda fina, cantos retos e rótulos
+   pequenos em maiúsculas. */
+:root {
+  --bg: #f4f6f5;
+  --panel: #ffffff;
+  --ink: #17312f;
+  --mut: #53605c;
+  --eyebrow: #6e817a;
+  --line: #d9dfdc;
+  --bar: #eef1ef;
+  /* um tom por site, para separar as seções no scroll */
+  --tom-0: #eaf2ed; --tom-1: #f3efe4; --tom-2: #e9eef5;
+  --tom-3: #f4ebe8; --tom-4: #f0f1e2; --tom-5: #e7edee;
+  --tag-bg: #e8eeeb;
+  --tag-ink: #17312f;
+  --accent: #17312f;
+  --on-accent: #ffffff;
+  --dig: rgb(22, 19, 15);
+  --on-dig: #ffffff;
+  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+/* Escuro: segue o sistema, a menos que o botão de tema tenha escolhido outro */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1413;
+    --panel: #131d1c;
+    --ink: #e3ebe8;
+    --mut: #9aaba5;
+    --eyebrow: #7f938c;
+    --line: #253330;
+    --bar: #1a2725;
+    --tom-0: #14211c; --tom-1: #201d15; --tom-2: #151c25;
+    --tom-3: #221816; --tom-4: #1c1e14; --tom-5: #161d1f;
+    --tag-bg: #1d2b28;
+    --tag-ink: #d4e2dd;
+    --accent: #d4e2dd;
+    --on-accent: #0d1413;
+    --dig: #e3ebe8;
+    --on-dig: rgb(22, 19, 15);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1413;
+  --panel: #131d1c;
+  --ink: #e3ebe8;
+  --mut: #9aaba5;
+  --eyebrow: #7f938c;
+  --line: #253330;
+  --bar: #1a2725;
+  --tom-0: #14211c; --tom-1: #201d15; --tom-2: #151c25;
+  --tom-3: #221816; --tom-4: #1c1e14; --tom-5: #161d1f;
+  --tag-bg: #1d2b28;
+  --tag-ink: #d4e2dd;
+  --accent: #d4e2dd;
+  --on-accent: #0d1413;
+  --dig: #e3ebe8;
+  --on-dig: rgb(22, 19, 15);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+/* garante que o atributo hidden vença os display: flex/grid de .card e .grade */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 0 24px 72px; }
+/* rótulo pequeno em maiúsculas, como "FOOTBALL IDENTITY DATABASE" */
+.grupo > span, .grupo > label, .busca label, h2 span, .site {
+  font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--eyebrow);
+}
+
+/* Cabeçalho: faixa branca de ponta a ponta, logo à esquerda, ações à direita */
+.topo {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0;
+  background: var(--panel);
+  /* fundo e linha de baixo vazam até as bordas da janela sem criar rolagem lateral */
+  box-shadow: 0 0 0 100vmax var(--panel), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px);
+}
+.topo h1 {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  font-size: 22px; line-height: 1; font-weight: 700; letter-spacing: -.04em;
+}
+/* marca: disco branco num quadrado verde, como o "FL" do FootyLogos */
+.topo h1::before {
+  content: ""; flex: none; width: 34px; height: 34px; border-radius: 8px;
+  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10' fill='%23fff'/%3E%3Ccircle cx='17' cy='17' r='3' fill='%2317312f'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+:root[data-tema-efetivo="dark"] .topo h1::before { background-color: #2c4a46; }
+/* Ações à direita do logo: link do Arquivo e botão Dig */
+.acoes { display: flex; align-items: center; gap: 8px; flex: none; }
+.link-topo {
+  display: inline-flex; align-items: center; height: 38px; padding: 0 10px;
+  color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 650;
+}
+.link-topo:hover { text-decoration: underline; text-underline-offset: 3px; }
+.topo .logo { color: inherit; text-decoration: none; }
+/* Botão Dig: o botão principal, cheio e reto */
+.dig {
+  flex: none; min-width: 76px; height: 38px; padding: 0 18px; border: 0; border-radius: 0; cursor: pointer;
+  background: var(--dig); color: var(--on-dig);
+  font: 750 13px/1 var(--sans); letter-spacing: .01em;
+}
+.dig:hover { opacity: .88; }
+.dig:focus-visible { outline: 2px solid var(--dig); outline-offset: 3px; }
+.dig:disabled { cursor: progress; opacity: 1; background: var(--tag-bg); color: var(--tag-ink); }
+.dig.erro { background: #b3261e; color: #fff; }
+
+/* Arquivo: os Digs numa tabela de linhas dentro de um painel */
+.lista-arquivo { list-style: none; margin: 16px 0 0; padding: 0; background: var(--panel); border: 1px solid var(--line); }
+.lista-arquivo li + li { border-top: 1px solid var(--line); }
+.lista-arquivo a {
+  display: grid; grid-template-columns: 200px 110px 1fr 16px; align-items: center; gap: 4px 24px;
+  padding: 18px 24px; color: var(--ink); text-decoration: none;
+}
+.lista-arquivo a::after { content: "→"; color: var(--eyebrow); }
+.lista-arquivo a:hover { background: var(--bar); }
+.lista-arquivo a:hover::after { color: var(--ink); }
+.lista-arquivo .quando { font-size: 22px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.lista-arquivo .quando small { margin-left: 8px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--mut); }
+.lista-arquivo .quantos { font-weight: 700; font-size: 14px; }
+.lista-arquivo .onde { color: var(--mut); font-size: 14px; }
+
+/* Busca no Arquivo: caixa branca com lupa, como a busca do FootyLogos */
+.busca { margin-top: 16px; padding: 28px 32px; background: var(--panel); border: 1px solid var(--line); }
+.busca label { display: block; margin-bottom: 12px; }
+.busca input {
+  width: 100%; height: 58px; padding: 0 16px 0 50px; border: 1px solid var(--ink); border-radius: 0;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236e817a' stroke-width='1.8'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='M13 13l5 5' stroke-linecap='round'/%3E%3C/svg%3E") 18px center / 18px no-repeat;
+  color: var(--ink); outline: none; -webkit-appearance: none; appearance: none;
+  font: 400 16px/1.2 var(--sans);
+}
+.busca input::placeholder { color: var(--eyebrow); }
+.busca input:focus { box-shadow: 0 0 0 1px var(--ink); }
+#resultados .contagem { margin: 24px 0 16px; font-size: 13px; font-weight: 650; color: var(--mut); }
+
+/* Barra de andamento do Dig, logo abaixo do topo (como no DigAmazon) */
+.progresso { height: 4px; margin-top: 16px; background: var(--line); overflow: hidden; }
+.progresso i { display: block; height: 100%; width: var(--pct, 2%); background: var(--ink); transition: width 1s linear; }
+.status-dig { margin: 8px 0 0; font-size: 13px; font-weight: 500; color: var(--mut); }
+@media (prefers-reduced-motion: reduce) { .progresso i { transition: none; } }
+
+/* Barra de status: o painel de abertura, com o número em destaque */
+.barra {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px;
+  margin-top: 24px; padding: 28px 32px; background: var(--panel); border: 1px solid var(--line);
+  font-size: 14px; color: var(--mut);
+}
+.barra > div:first-child { display: flex; flex-direction: column; gap: 6px; }
+.barra b { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.05em; color: var(--ink); }
+.barra .mut { color: var(--mut); }
+.barra .lado { flex: 1 1 auto; display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-weight: 500; }
+/* Botão de tema, dentro do painel */
+.tema {
+  width: 34px; height: 34px; border: 1px solid var(--line); padding: 0; border-radius: 0; cursor: pointer;
+  background: var(--panel); color: var(--ink); display: grid; place-items: center;
+}
+.tema:hover { border-color: var(--ink); }
+.tema:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tema svg { width: 16px; height: 16px; transition: transform .3s; }
+:root[data-tema-efetivo="dark"] .tema svg { transform: rotate(180deg); }
+
+/* Avisos */
+.avisos { list-style: none; margin: 0; padding: 12px 32px; background: var(--panel); border: 1px solid var(--line); border-top: 0; font-size: 13px; color: var(--mut); }
+.avisos li { padding: 3px 0; }
+.avisos li::before { content: "→ "; color: var(--ink); }
+
+/* Filtros: painel colado ao de cima, botões retos com borda; o ativo fica cheio */
+.controles {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px 36px; margin: 0;
+  padding: 18px 32px; background: var(--panel); border: 1px solid var(--line); border-top: 0;
+}
+.grupo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.menu {
+  font: 650 12px/1 var(--sans); color: var(--ink); background-color: var(--panel);
+  border: 1px solid var(--line); border-radius: 0; height: 34px; padding: 0 34px 0 12px; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 16px center, right 12px center; background-size: 4px 4px; background-repeat: no-repeat;
+}
+.menu:hover { border-color: var(--ink); }
+.menu:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu option { color: var(--ink); background: var(--panel); }
+.teclas { display: flex; flex-wrap: wrap; }
+.teclas button {
+  font: 650 12px/1 var(--sans); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 0; height: 34px; padding: 0 12px; margin-left: -1px; cursor: pointer;
+}
+.teclas button:first-child { margin-left: 0; }
+.teclas button:hover { position: relative; border-color: var(--ink); }
+.teclas button[aria-pressed="true"] { position: relative; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.teclas button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Seções: cada site é um painel com o seu tom, e o nome do site fica preso no
+   topo enquanto se rola — fica claro quando o site muda. */
+.tom-0 { --sec: var(--tom-0); } .tom-1 { --sec: var(--tom-1); } .tom-2 { --sec: var(--tom-2); }
+.tom-3 { --sec: var(--tom-3); } .tom-4 { --sec: var(--tom-4); } .tom-5 { --sec: var(--tom-5); }
+#secoes { margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
+#secoes section { background: var(--sec); border: 1px solid var(--line); padding: 0 24px 24px; }
+h2 {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: baseline; gap: 12px;
+  margin: 0 -24px 0; padding: 22px 24px 18px; background: var(--sec);
+  font-size: 29px; line-height: 1.1; font-weight: 700; letter-spacing: -.034em;
+}
+h2 span { letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+#lista { margin-top: 24px; }
+
+.card { color: inherit; text-decoration: none; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); }
+.card:hover { border-color: var(--ink); }
+.capa { position: relative; aspect-ratio: 1; background: var(--bar); overflow: hidden; border-bottom: 1px solid var(--line); }
+.capa img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.card:hover .capa img { transform: scale(1.03); }
+.sem-foto { position: absolute; inset: 0; display: grid; place-items: center; }
+.sem-foto::before { content: ""; width: 44%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); opacity: .85; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.info { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.titulo {
+  order: 1; font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card:hover .titulo { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.preco { order: 2; margin-top: auto; padding-top: 12px; font-size: 18px; font-weight: 750; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.extra { order: 3; font-size: 13px; color: var(--mut); }
+.site { display: none; order: 0; margin-bottom: 8px; }
+#lista .site, #resultados .site { display: block; }
+
+.vazio { grid-column: 1 / -1; margin: 0; padding: 72px 24px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; text-align: center; background: var(--panel); border: 1px solid var(--line); }
+#secoes .vazio, #lista .vazio { margin-top: 0; }
+footer {
+  margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
+  font-size: 13px; color: var(--mut);
+}
+footer strong { color: var(--ink); font-weight: 700; font-size: 16px; letter-spacing: -.03em; }
+footer .versao { margin-left: 8px; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 700px) {
+  main { padding: 0 16px 56px; }
+  .topo { padding: 10px 0; }
+  .topo h1 { font-size: 19px; gap: 8px; }
+  .topo h1::before { width: 30px; height: 30px; }
+  .acoes { gap: 6px; }
+  .link-topo { height: 34px; padding: 0 6px; }
+  .dig { min-width: 60px; height: 34px; padding: 0 12px; }
+  .barra { margin-top: 16px; padding: 20px; }
+  .barra b { font-size: 32px; }
+  .barra .lado { justify-content: space-between; }
+  .avisos { padding: 10px 20px; }
+  .controles { padding: 16px 20px; gap: 14px; }
+  .grupo { gap: 10px; }
+  .lista-arquivo a { grid-template-columns: 1fr auto; padding: 16px 20px; }
+  .lista-arquivo a::after { display: none; }
+  .lista-arquivo .quando { font-size: 20px; }
+  .lista-arquivo .onde { grid-column: 1 / -1; font-size: 13px; }
+  .busca { padding: 20px; }
+  .busca input { height: 52px; }
+  #secoes { margin-top: 16px; gap: 16px; }
+  #secoes section { padding: 0 12px 12px; }
+  h2 { font-size: 24px; margin: 0 -12px; padding: 16px 12px 14px; }
+  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .info { padding: 10px 10px 12px; }
+  .titulo { font-size: 14px; }
+  .preco { font-size: 16px; padding-top: 8px; }
+  .extra { font-size: 12px; }
+}
+</style><style>.dig{display:none!important}.topo .tema{display:none}.topo{justify-content:space-between}.arquivo-nav{margin-left:auto;font-size:15px;font-weight:500;color:inherit;text-decoration:none}.arquivo-nav:hover{text-decoration:underline}</style></head><body><main>
+
+<header class="topo">
+  <h1>Dig Dig Dig!</h1>
+  <nav class="acoes"><a class="link-topo" href="../arquivo.html">← Arquivo</a><button type="button" class="dig" id="dig" data-gatilho="" hidden>Dig</button></nav>
+</header>
+<div id="progresso" class="progresso" role="progressbar" aria-label="Andamento do Dig" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+<p id="status-dig" class="status-dig" role="status" hidden></p>
+
+<div class="barra">
+  <div><b>59 novos</b><span class="mut">Atualizado em 28.12.2026 às 18:59</span></div>
+  <div class="lado"><span>10434 acompanhados</span>
+    <button type="button" class="tema" id="tema" aria-label="Alternar tema claro/escuro">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+
+<div class="controles"><div class="grupo"><label for="menu-site">Site</label><select class="menu" id="menu-site" data-chave="site"><option value="">Todos os sites</option><option value="Enjoei">Enjoei</option><option value="Marcondes Discos">Marcondes Discos</option><option value="Sebo Casa Laranja">Sebo Casa Laranja</option><option value="Sebo do Messias">Sebo do Messias</option></select></div><div class="grupo"><span>Preço</span><div class="teclas" data-chave="faixa"><button type="button" data-valor="" aria-pressed="true">Todos</button><button type="button" data-valor="ate50" aria-pressed="false">Até R$ 50</button><button type="button" data-valor="51a100" aria-pressed="false">R$ 51 a 100</button><button type="button" data-valor="mais100" aria-pressed="false">Mais de R$ 101</button></div></div><div class="grupo"><span>Ordem</span><div class="teclas" data-chave="ordem"><button type="button" data-valor="" aria-pressed="true">Por site</button><button type="button" data-valor="asc" aria-pressed="false">Menor preço</button><button type="button" data-valor="desc" aria-pressed="false">Maior preço</button></div></div></div><div id="lista" class="grade" hidden></div>
+<div id="secoes"><section class="tom-0" data-site="Enjoei"><h2>Enjoei <span>035</span></h2><div class="grade"><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-lp-yes-close-to-the-edge-1972-157152581" target="_blank" rel="noopener" data-site="Enjoei" data-preco="150"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMDQ1MTM4Mi83YjdlNjRhYTY3NzA4MWViNjlmM2FkY2MxMWY5NTVmOS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil lp yes - close to the edge (1972)</div><div class="preco">R$ 150</div><div class="extra">de R$ 167</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-art-blakey-amp-jazz-messengers-moanin-dmm-brasil-1987-157152454" target="_blank" rel="noopener" data-site="Enjoei" data-preco="254"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMDQ1MTM4Mi9lZmRlNTMzYjQzMDg3ZWYxMWRlYWE2Njk2MzIzZmY4NC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil art blakey &amp; jazz messengers - moanin&#x27; (dmm brasil 1987)</div><div class="preco">R$ 254</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-lp-helio-delmiro-roma-1991-157151775" target="_blank" rel="noopener" data-site="Enjoei" data-preco="111"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMDQ1MTM4Mi8zZmY4MTU0YjkyODdjNDI4ZDU5YzFiYmJkYzlhZDJjZi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil lp hélio delmiro - romã (1991)</div><div class="preco">R$ 111</div><div class="extra">de R$ 117</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-lp-chico-buarque-almanaque-1981-c-encarte-157465657" target="_blank" rel="noopener" data-site="Enjoei" data-preco="88"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMDQ1MTM4Mi82N2E5N2MwYTY4MGU5ZWJkZjgxOTM1OTNiMDdmZGYyMi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil lp chico buarque - almanaque (1981 c/ encarte)</div><div class="preco">R$ 88</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-lp-joao-bosco-joao-bosco-lacrado-2008-157156363" target="_blank" rel="noopener" data-site="Enjoei" data-preco="335"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMDQ1MTM4Mi9hNWZjZGI5OTZlY2I0MGY2MzM2NWY3YmYyNjlkN2UzNC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil lp joão bosco - joão bosco (lacrado 2008)</div><div class="preco">R$ 335</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-frank-sinatra-strangers-in-the-night-157079103" target="_blank" rel="noopener" data-site="Enjoei" data-preco="94"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi80NzhlYzIzMmM0MGYzYTdiODExMmM5NWU2NjkzYzc4MC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil frank sinatra strangers in the night</div><div class="preco">R$ 94</div><div class="extra">de R$ 99</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-madonna-who-s-that-girl-trilha-sonora-com-encarte-157077159" target="_blank" rel="noopener" data-site="Enjoei" data-preco="83"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi85OWU3NTM2NjNkMjhmNzUyYzU3NjZjMmRmM2Y1NmM0NC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil madonna who&#x27;s that girl trilha sonora com encarte</div><div class="preco">R$ 83</div><div class="extra">de R$ 89</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-lp-charlie-brown-jr-bocas-ordinarias-157129892" target="_blank" rel="noopener" data-site="Enjoei" data-preco="300"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8yMzI5MjkxNS9lMTc2MjlhN2JiN2E1ZmVhZWQxYjJjNmJhZDZhZGRkNy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil lp charlie brown jr. - bocas ordinárias</div><div class="preco">R$ 300</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-duplo-rock-na-cabeca-1983-157514058" target="_blank" rel="noopener" data-site="Enjoei" data-preco="199"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi83MzIyYjgyNGMwNzFkMzdjZmRlMzVmZDM0N2U0ZTRhOC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil duplo rock na cabeça 1983</div><div class="preco">R$ 199</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-korell-make-it-last-forever-1994-157514174" target="_blank" rel="noopener" data-site="Enjoei" data-preco="399"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi9iMDE3OWQ1NDM3ZTFmNjc1NjJiNWE3MTA3N2ZjZDgwMi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil korell make it last forever 1994</div><div class="preco">R$ 399</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-regininha-me-ajuda-que-a-voz-nao-da-1969-157514120" target="_blank" rel="noopener" data-site="Enjoei" data-preco="299"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi9iNmE0ZmFjYTcwYzNjMmEyODFiYzZlYTliMDU5Mzc0Zi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil regininha me ajuda que a voz não dá 1969</div><div class="preco">R$ 299</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-charles-mingus-cumbia-amp-jazz-fusion-157514236" target="_blank" rel="noopener" data-site="Enjoei" data-preco="249"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi8yMzYyZTRkNzIxYzE0Mzg4MDRkMTE2MGYwMjQxNDU3MS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil charles mingus cumbia &amp; jazz fusion</div><div class="preco">R$ 249</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-joan-baez-hits-greatest-amp-others-157514348" target="_blank" rel="noopener" data-site="Enjoei" data-preco="49"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi9lMjkxMjE2YWY4ZGE1MjJkYTU0MjFiNzk0OWE2MDc3Yi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil joan baez hits greatest &amp; others</div><div class="preco">R$ 49</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-lezzer-single-1989-autografado-157514277" target="_blank" rel="noopener" data-site="Enjoei" data-preco="299"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi8zZDUwYzg3YWE5NDQ3NzI2YWYxMzM2Y2NiZWYxMDUzMi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil lezzer single 1989 autografado</div><div class="preco">R$ 299</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-ac-dc-highway-to-hell-importado-157188176" target="_blank" rel="noopener" data-site="Enjoei" data-preco="291"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80NDAxNzg1Ni85ZmE2ODhiMWNiYTk4NTI4OTBlNmFmMjIwNzg3YzhkNi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil ac/dc highway to hell importado</div><div class="preco">R$ 291</div><div class="extra">de R$ 300</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-elvis-presley-disco-de-ouro-rca-1977-157514387" target="_blank" rel="noopener" data-site="Enjoei" data-preco="79"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi85MWQwOWNkOWE4MTJmYTViOTM2NDU0NGI1ZTAyZmY2ZS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil elvis presley disco de ouro rca 1977</div><div class="preco">R$ 79</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-barry-white-can-t-get-enough-1976-157514471" target="_blank" rel="noopener" data-site="Enjoei" data-preco="109"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi84MTM0NTU0ZmEzYjM3OTE0N2NiZTVhMTZkM2MxODE0ZC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil barry white can&#x27;t get enough 1976</div><div class="preco">R$ 109</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-bee-gees-spirits-having-flown-1979-157514424" target="_blank" rel="noopener" data-site="Enjoei" data-preco="80"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi9hYzIxYmViOTdjOTcwNjUzMGNhOTJiMzVkM2I3MzAzYS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil bee gees spirits having flown 1979</div><div class="preco">R$ 80</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-paul-simon-still-crazy-after-all-these-years-157514520" target="_blank" rel="noopener" data-site="Enjoei" data-preco="69"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi9iY2ViN2VjYjAzNTdmYjZjZjU4MmJmM2Q2OTg1M2Y0NC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil paul simon still crazy after all these years</div><div class="preco">R$ 69</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-flora-purim-open-your-eyes-you-can-fly-157077253" target="_blank" rel="noopener" data-site="Enjoei" data-preco="138"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi9hMzE3MTIwZDNiNDU3Mzg4MWQ2ODIwYWQ1MTk5YjcxYi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil flora purim open your eyes you can fly</div><div class="preco">R$ 138</div><div class="extra">de R$ 149</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-sandro-becker-vol-8-155981752" target="_blank" rel="noopener" data-site="Enjoei" data-preco="15"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMzk5OTA5MC81YWE3MDNmMTM5YzgxZmRhODNkZDE3M2RkMzg5ZGNiMC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp sandro becker vol 8</div><div class="preco">R$ 15</div><div class="extra">de R$ 19</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-sorte-bebeto-155751323" target="_blank" rel="noopener" data-site="Enjoei" data-preco="33"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMzk5OTA5MC9hNTA2MTVhNzkxYzk3NzIxYzA2Yjg3MjY2ZDlmZjNmNS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp sorte bebeto</div><div class="preco">R$ 33</div><div class="extra">de R$ 45</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-guilherme-arantes-extase-156228332" target="_blank" rel="noopener" data-site="Enjoei" data-preco="35"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMzk5OTA5MC9mOGZiYWM1OWNmNmVmNGIzMTc1NmZiOTA0OTEwM2E3NS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp guilherme arantes êxtase</div><div class="preco">R$ 35</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/box-c-4-lp-disco-de-vinil-vinicius-de-moraes-a-mulher-o-amor-o-sorriso-e-a-flor-selo-philips-1980-153829523" target="_blank" rel="noopener" data-site="Enjoei" data-preco="144"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8zNzc4NTYwNi9hNThiYmM3ODY5YzBmZDUyN2MxM2IyNWM2OGIyMzllYy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">box c/ 4 lp disco de vinil vinicius de moraes a mulher, o amor, o sorriso e a flor selo philips 1980</div><div class="preco">R$ 144</div><div class="extra">de R$ 199</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-mico-preto-internacional-157055126" target="_blank" rel="noopener" data-site="Enjoei" data-preco="47"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MDc5OTA2MC8zNGVhN2VkMGZjMjcxYzdkNGU1ODljN2E4MmM4ZTIxMy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil mico preto internacional</div><div class="preco">R$ 47</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-julio-iglesias-de-nina-a-mujer-157512156" target="_blank" rel="noopener" data-site="Enjoei" data-preco="30"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy82NTQ0ODU2LzFlNmQ5ODI2Y2Q3ZGQ1ZmY0ZThiOGI2ODY3NDQ5MTExLmpwZw" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil julio iglesias de nina a mujer</div><div class="preco">R$ 30</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-lp-elis-regina-nasce-uma-estrela-156778318" target="_blank" rel="noopener" data-site="Enjoei" data-preco="181"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xNTQ5ODQ1OS81YThkYTUzNTExY2VkMTEzYmFlNjk4YWE4ZWY2ZjZmYy5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil lp elis regina nasce uma estrela</div><div class="preco">R$ 181</div><div class="extra">de R$ 199</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-bob-marley-exodus-1977-157622701" target="_blank" rel="noopener" data-site="Enjoei" data-preco="380"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MzQwODQvZWViNThiYzA3ZGNiYWU2MjAwZGRkMmI3MDc0MTYwOTQuanBn" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil bob marley exodus 1977</div><div class="preco">R$ 380</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-lp-duplo-miles-davis-bitches-brew-cbs-brasil-1970-157156414" target="_blank" rel="noopener" data-site="Enjoei" data-preco="277"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMDQ1MTM4Mi84NDQzZTdkMThhMjFjNWYwMWFmMDExOTZmNjhiZjEyMS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil lp duplo miles davis - bitches brew (cbs brasil 1970)</div><div class="preco">R$ 277</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-whitney-houston-whitney-154298132" target="_blank" rel="noopener" data-site="Enjoei" data-preco="65"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy81NDAyMDQvZjU5ZGFjMzUxYjVhMDA0MGUxZWU0YjY1NDYzYzRmZDQuanBn" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil whitney houston whitney</div><div class="preco">R$ 65</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/vinil-compacto-earth-wind-amp-fire-let-s-groove-1981-152791089" target="_blank" rel="noopener" data-site="Enjoei" data-preco="120"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xMTk0MjMyMS85ZGYyNmZlMjRmMzk3NTkwMTVjOGQyMmNhMzM4ODI3ZC5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">vinil compacto earth wind &amp; fire let&#x27;s groove (1981)</div><div class="preco">R$ 120</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-lp-tim-maia-autografos-de-sucesso-156454839" target="_blank" rel="noopener" data-site="Enjoei" data-preco="160"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy82NTk4MTE2LzMyMjIxMTllYWExMjc1YzZiYTEzNzBmNzZhYzRkMzcyLmpwZw" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil lp tim maia autógrafos de sucesso</div><div class="preco">R$ 160</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-paul-simon-live-rhymin-in-concert-lp-111094720" target="_blank" rel="noopener" data-site="Enjoei" data-preco="42"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy8xOTU0MjE2NC8yZjFjMjQ5YzNmNTFiMmRmOTY4NjZhMDc1ODZmYzM5Mi5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp paul simon - live rhymin - in concert lp</div><div class="preco">R$ 42</div><div class="extra">de R$ 60</div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/lp-disco-de-vinil-a-banda-tropicalista-do-duprat-rogerio-com-os-mutantes-importado-da-italia-zero-157262327" target="_blank" rel="noopener" data-site="Enjoei" data-preco="700"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy83MjAyMTQ2L2RkYmJkOGI0NTk4YmU5NzMxNzQ2NDk2NTZhMTM2MWU5LmpwZw" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">lp disco de vinil a banda tropicalista do duprat rogério com os mutantes importado da itália zero</div><div class="preco">R$ 700</div><div class="extra"></div></div></a><a class="card tom-0" href="https://www.enjoei.com.br/p/disco-de-vinil-blaze-of-glory-jon-bon-jovi-157587953" target="_blank" rel="noopener" data-site="Enjoei" data-preco="83"><div class="capa"><img src="https://photos.enjoei.com.br/public/300x300/czM6Ly9waG90b3MuZW5qb2VpLmNvbS5ici9wcm9kdWN0cy80MjQ5NjY5Mi9hNTU3MWJmZmNlZWRkZDFiOTA4OTI0OTZmMGQ5M2ZkNS5qcGc" loading="lazy" alt=""></div><div class="info"><div class="site">Enjoei</div><div class="titulo">disco de vinil blaze of glory jon bon jovi</div><div class="preco">R$ 83</div><div class="extra"></div></div></a></div></section><section class="tom-3" data-site="Marcondes Discos"><h2>Marcondes Discos <span>015</span></h2><div class="grade"><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-oasis-definitely-maybe-duplo-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="450.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/oasis-1-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Oasis – Definitely Maybe – Duplo Lacrado</div><div class="preco">R$ 450,00</div><div class="extra">indie, lacrado, Oasis · Big Brother · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-morphine-cure-for-pain-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="365.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/Morphine-2-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Morphine – Cure For Pain – Lacrado</div><div class="preco">R$ 365,00</div><div class="extra">indie, lacrado · Rykodisc · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-pink-floyd-wish-you-were-here-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="350.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/pink-floyd-2-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Pink Floyd – Wish You Were Here – Lacrado</div><div class="preco">R$ 350,00</div><div class="extra">art rock, lacrado, Pink Floyd, rock progressivo · Pink Floyd Records · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-the-beatles-abbey-road-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="350.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/beatles-2-2-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP The Beatles – Abbey Road – Lacrado</div><div class="preco">R$ 350,00</div><div class="extra">lacrado, The Beatles · Apple Records · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-duplo-4/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="320.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/Neil-young-1-2-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Neil Young – Harvest – Lacrado</div><div class="preco">R$ 320,00</div><div class="extra">country, folk, lacrado · Reprise Records · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-forrest-gump-the-soundtrack-duplo/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="390.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/forrest-gump-5-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Forrest Gump (The Soundtrack) – Duplo</div><div class="preco">R$ 390,00</div><div class="extra">Bob Dylan, Elvis Presley, The Beach Boys, The Mamas &amp; The Papas · Music On Vinyl · Usado</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-r-e-m-out-of-time-importado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="250.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/REM-1-1-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP R.E.M. – Out Of Time – Importado</div><div class="preco">R$ 250,00</div><div class="extra">indie · Concord Bicycle Music · Usado</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-live-throwing-copper-importado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="310.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/live-4-1-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Live – Throwing Copper – Importado</div><div class="preco">R$ 310,00</div><div class="extra">indie · Music On Vinyl · Usado</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-justin-timberlake-futuresex-lovesounds-duplo-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="380.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/justin-timberlake-1-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Justin Timberlake – Futuresex / Lovesounds – Duplo Lacrado</div><div class="preco">R$ 380,00</div><div class="extra">lacrado, R&amp;B · Zomba Label Group · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-fiona-apple-tidal-duplo-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="450.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/Fiona-Apple-2-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Fiona Apple – Tidal – Duplo Lacrado</div><div class="preco">R$ 450,00</div><div class="extra">lacrado, soft rock · Clean Slate · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-massive-attack-mezzanine-duplo-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="450.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/massive-agressive-1-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Massive Attack – Mezzanine – Duplo Lacrado</div><div class="preco">R$ 450,00</div><div class="extra">downtempo, lacrado, Massive Attack, trip-hop · Virgin · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-lana-del-rey-nfr-duplo-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="465.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/Lana-del-rey-2-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Lana Del Rey – NFR! – Duplo Lacrado</div><div class="preco">R$ 465,00</div><div class="extra">dream pop, indie, lacrado, soft rock · Polydor · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-florence-the-machine-lungs-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="330.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/florence-2-e1798488238248-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Florence + The Machine – Lungs – Lacrado</div><div class="preco">R$ 330,00</div><div class="extra">indie, lacrado · Island Records · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-nirvana-in-utero-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="340.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/nirvana-2-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Nirvana – In Utero – Lacrado</div><div class="preco">R$ 340,00</div><div class="extra">grunge, lacrado · Geffen Records · Novo</div></div></a><a class="card tom-3" href="https://www.marcondesdiscos.com.br/p/lp-black-sabbath-master-of-reality-lacrado/" target="_blank" rel="noopener" data-site="Marcondes Discos" data-preco="340.00"><div class="capa"><img src="https://www.marcondesdiscos.com.br/wp-content/uploads/2026/12/Black-sabbath-2-300x300.jpeg" loading="lazy" alt=""></div><div class="info"><div class="site">Marcondes Discos</div><div class="titulo">LP Black Sabbath – Master Of Reality – Lacrado</div><div class="preco">R$ 340,00</div><div class="extra">Black Sabbath, hard rock, lacrado · Rhino Records · Novo</div></div></a></div></section><section class="tom-4" data-site="Sebo Casa Laranja"><h2>Sebo Casa Laranja <span>008</span></h2><div class="grade"><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-carly-simon-coming-around-again-1mqu6/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="40.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-28-at-12-49-41-646618a2549e2d879f17984745128748-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">Lp Carly Simon - Coming Around Again</div><div class="preco">R$40,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-the-platters-greatest-hits-118b5/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="30.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-28-at-12-49-40-521ac968e9996e298717984744110870-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">Lp The Platters - Greatest Hits</div><div class="preco">R$30,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-chico-buarque-historia-da-mpb-9vpwt/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="40.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-28-at-12-49-39-1-3a01740f0a13a565ca17984743401019-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">Lp Chico Buarque - História da MPB</div><div class="preco">R$40,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-gal-costa-bem-bom-151jk/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="70.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-28-at-12-49-38-2-0d5bfcd53c1e58692e17984742225130-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">Lp Gal Costa - Bem Bom</div><div class="preco">R$70,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-elton-john-the-best-of-duplo-leia-a-descricao-rqqme/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="70.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-28-at-12-49-38-7065f20b968309797f17984741323467-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">LP Elton John - The Best of duplo - LEIA A DESCRIÇÃO</div><div class="preco">R$70,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-barry-manilow-swing-street-a6wqm/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="40.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-28-at-12-49-37-1-d8a871a2c228922ba017984739828962-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">LP Barry Manilow - Swing Street</div><div class="preco">R$40,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-b-j-thomas-songs-1973-1maj3/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="40.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-28-at-12-49-36-2-0e3f8287187ba1c98717984739332792-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">LP B.J. Thomas - Songs 1973</div><div class="preco">R$40,00</div><div class="extra"></div></div></a><a class="card tom-4" href="https://www.sebocasalaranja.com.br/produtos/lp-ric-ocasek-this-side-of-paradise-13de6/?entry_path=category&amp;entry_category_id=14043359" target="_blank" rel="noopener" data-site="Sebo Casa Laranja" data-preco="40.00"><div class="capa"><img src="https://acdn-us.mitiendanube.com/stores/002/271/131/products/whatsapp-image-2026-12-28-at-12-49-36-a303b3a26be4b987e717984738384168-640-0.webp" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo Casa Laranja</div><div class="titulo">LP Ric Ocasek - This side of paradise</div><div class="preco">R$40,00</div><div class="extra"></div></div></a></div></section><section class="tom-0" data-site="Sebo do Messias"><h2>Sebo do Messias <span>001</span></h2><div class="grade"><a class="card tom-0" href="https://sebodomessias.com.br/lp/trilha-sonora/barriga-de-aluguel-international-3" target="_blank" rel="noopener" data-site="Sebo do Messias" data-preco="28.00"><div class="capa"><img src="https://sebomessiasstorage.blob.core.windows.net/produtos/287/2877865_2877865.jpg" loading="lazy" alt=""></div><div class="info"><div class="site">Sebo do Messias</div><div class="titulo">Barriga De Aluguel - International</div><div class="preco">R$ 28,00</div><div class="extra">Ótimo Estado</div></div></a></div></section></div>
+<footer><div><strong>Dig Dig Dig!</strong><span class="versao">v1.16</span></div><span>Enjoei · Estação Cultural · Made in Quebrada · Marcondes Discos · Sebo Casa Laranja · Sebo Nova Floresta · Sebo do Messias · Sebo do Vinil</span></footer>
+</main>
+<script>
+// Filtros por site e faixa de preço, e ordem por preço. "Por site" mantém os
+// grupos; ordenar por preço junta tudo numa lista única.
+const estado = { site: '', faixa: '', ordem: '' };
+const secoes = document.getElementById('secoes'), lista = document.getElementById('lista');
+const cards = [...document.querySelectorAll('#secoes .card')];
+const preco = c => c.dataset.preco === '' ? null : parseFloat(c.dataset.preco);
+// Faixas sem buracos: centavos entre 50 e 51 caem em "51 a 100", e assim por diante.
+const FAIXAS = { ate50: p => p <= 50, '51a100': p => p > 50 && p <= 100, mais100: p => p > 100 };
+const passa = c => (!estado.site || c.dataset.site === estado.site)
+  && (!estado.faixa || (preco(c) !== null && FAIXAS[estado.faixa](preco(c))));
+
+function atualizar() {
+  const { ordem } = estado;
+  if (!ordem) {
+    lista.hidden = true; lista.replaceChildren(); secoes.hidden = false;
+    cards.forEach(c => c.hidden = !passa(c));
+    secoes.querySelectorAll('section').forEach(s => {
+      const visiveis = s.querySelectorAll('.card:not([hidden])').length;
+      s.hidden = visiveis === 0;
+      s.querySelector('h2 span').textContent = String(visiveis).padStart(3, '0');
+    });
+    if (!cards.some(passa)) { lista.innerHTML = '<p class="vazio">Nenhum disco nesse filtro.</p>'; lista.hidden = false; }
+    return;
+  }
+  const escolhidos = cards.filter(passa).sort((a, b) => {
+    const pa = preco(a), pb = preco(b);
+    if (pa === null) return 1; if (pb === null) return -1;  // sem preço vai pro fim
+    return ordem === 'asc' ? pa - pb : pb - pa;
+  });
+  lista.replaceChildren(...escolhidos.map(c => { const n = c.cloneNode(true); n.hidden = false; return n; }));
+  secoes.hidden = true; lista.hidden = false;
+  if (!escolhidos.length) lista.innerHTML = '<p class="vazio">Nenhum disco nesse filtro.</p>';
+}
+
+// Tema: alterna entre claro e escuro e lembra a escolha neste navegador.
+const raiz = document.documentElement, sistemaEscuro = matchMedia('(prefers-color-scheme: dark)');
+const temaAtual = () => raiz.dataset.theme || (sistemaEscuro.matches ? 'dark' : 'light');
+const marcarTema = () => {
+  raiz.dataset.temaEfetivo = temaAtual();
+  document.getElementById('tema').setAttribute('aria-pressed', temaAtual() === 'dark');
+};
+document.getElementById('tema').addEventListener('click', () => {
+  raiz.dataset.theme = temaAtual() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('digdigdig.tema', raiz.dataset.theme); } catch (e) {}
+  marcarTema();
+});
+sistemaEscuro.addEventListener('change', marcarTema);
+marcarTema();
+
+document.querySelectorAll('.menu').forEach(m => m.addEventListener('change', () => {
+  estado[m.dataset.chave] = m.value;
+  atualizar();
+}));
+
+document.querySelectorAll('.teclas').forEach(grupo => {
+  grupo.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    grupo.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    estado[grupo.dataset.chave] = b.dataset.valor;
+    atualizar();
+  });
+});
+
+// Botão Dig. Na página do servidor local (servidor.py, que responde em "estado"),
+// fala direto com ele. Na página publicada, abre o workflow "Dig" no GitHub
+// (data-gatilho = "dono/repositório"): lá você toca em "Run workflow", o Mac vê o
+// pedido em até 75 s e roda a busca; esta página recarrega quando sai o resultado.
+const dig = document.getElementById('dig'), gatilho = dig.dataset.gatilho;
+const WORKFLOW = `https://github.com/${gatilho}/actions/workflows/dig.yml`;
+const EXECUCOES = `https://api.github.com/repos/${gatilho}/actions/workflows/dig.yml/runs?event=workflow_dispatch&per_page=1`;
+const pausa = ms => new Promise(ok => setTimeout(ok, ms));
+function mostrarDig(texto, {ocupado = false, erro = false, dica = ''} = {}) {
+  dig.hidden = false;
+  dig.disabled = ocupado;
+  dig.classList.toggle('erro', erro);
+  dig.textContent = texto;
+  dig.title = dica;
+}
+
+// --- barra de andamento, logo abaixo do topo (como no DigAmazon) ---
+// O Mac avisa a cada busca (um site/termo); entre um aviso e outro a barra
+// anda sozinha, no ritmo medido até ali.
+const SEG_POR_BUSCA = 8;  // ritmo esperado antes da primeira busca terminar
+const barra = document.getElementById('progresso'), linha = document.getElementById('status-dig');
+let andamento = null, relogio = null;
+function mostrarStatus(texto) { linha.hidden = !texto; linha.textContent = texto || ''; }
+function progresso(p) {
+  andamento = p;
+  barra.hidden = false;
+  if (!relogio) relogio = setInterval(desenharProgresso, 1000);
+  desenharProgresso();
+}
+function fimProgresso() {
+  clearInterval(relogio); relogio = null; andamento = null;
+  barra.hidden = true; mostrarStatus('');
+}
+function desenharProgresso() {
+  const p = andamento;
+  if (!p) return;
+  let pct, texto;
+  if (p.etapa === 'publicando') {
+    pct = 96; texto = p.texto || 'Pronto. Publicando o resultado…';
+  } else if (p.etapa === 'esperando') {
+    // página publicada: sem o andamento do Mac, a barra anda pelo tempo típico de um Dig
+    pct = Math.min(92, Math.max(2, (Date.now() - p.inicio) / 1000 / p.estimado * 92)); texto = p.texto;
+  } else if (!p.total) {
+    pct = 2; texto = 'Abrindo o navegador…';
+  } else {
+    const ritmo = p.feitas > 0 ? Math.max(3, (p.quando - p.inicio) / 1000 / p.feitas) : SEG_POR_BUSCA;
+    const atual = Math.min(p.feitas + (Date.now() - p.quando) / 1000 / ritmo, p.feitas + .95);
+    const faltam = Math.max(5, Math.round((p.total - atual) * ritmo + 10));
+    pct = Math.max(2, atual / p.total * 92);
+    texto = `Cavando em ${p.site} · busca ${p.feitas + 1} de ${p.total} · faltam uns `
+      + (faltam < 60 ? `${faltam} s` : `${Math.round(faltam / 60)} min`);
+  }
+  barra.style.setProperty('--pct', pct.toFixed(1) + '%');
+  barra.setAttribute('aria-valuenow', Math.round(pct));
+  mostrarStatus(texto);
+}
+
+// --- página local ---
+async function lerEstado() {
+  const r = await fetch('estado', {cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function mostrarEstado(e) {
+  if (e.rodando) {
+    mostrarDig('Cavando…', {ocupado: true});
+    const p = e.progresso || {etapa: 'buscando', feitas: 0, total: 0, site: ''};
+    progresso({...p, inicio: Date.parse(e.inicio), quando: Date.parse(p.quando || e.inicio)});
+    return;
+  }
+  fimProgresso();
+  if (e.ok === false) mostrarDig('Falhou', {erro: true, dica: 'A última busca falhou — veja logs/buscador.log'});
+  else mostrarDig('Dig');
+}
+async function acompanharLocal() {
+  let e = await lerEstado();
+  mostrarEstado(e);
+  while (e.rodando) { await pausa(2000); e = await lerEstado(); mostrarEstado(e); }
+  if (e.ok) location.reload();
+}
+
+// --- página publicada ---
+const ESTIMADO = 240;  // segundos, do pedido até a página nova estar no ar
+async function ultimoPedido() {
+  // API pública do GitHub, sem login (60 consultas por hora por aparelho)
+  const r = await fetch(EXECUCOES, {cache: 'no-store', headers: {Accept: 'application/vnd.github+json'}});
+  if (!r.ok) throw new Error(r.status);
+  const run = (await r.json()).workflow_runs?.[0];
+  return run ? Date.parse(run.created_at) : 0;
+}
+function feitaEm() {
+  // "Atualizado em 15.12.2026 às 10:09" → quando esta página foi gerada
+  const m = document.querySelector('.barra').textContent.match(/(\d\d)\.(\d\d)\.(\d{4}) às (\d\d):(\d\d)/);
+  return m ? new Date(m[3], m[2] - 1, m[1], m[4], m[5]).getTime() : 0;
+}
+const hora = ms => new Date(ms).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+let acompanhando = false;
+async function acompanharOnline(clique, pedido = 0) {
+  // clique: quando o botão foi tocado (o pedido ainda vai ser feito no GitHub);
+  // pedido: quando o pedido já registrado foi feito
+  if (acompanhando) return;
+  acompanhando = true;
+  mostrarDig('Cavando…', {ocupado: true});
+  const atual = document.querySelector('.barra').textContent;
+  const fim = Date.now() + 20 * 60 * 1000;
+  let consulta = 0;
+  while (Date.now() < fim) {
+    if (!pedido && Date.now() - consulta > 20000) {  // procura o pedido no GitHub
+      consulta = Date.now();
+      try { const t = await ultimoPedido(); if (t >= clique - 60000) pedido = t; } catch (err) {}
+    }
+    const desde = pedido || clique;
+    const passou = (Date.now() - desde) / 1000;
+    let texto;
+    if (!pedido) texto = passou < 180
+      ? 'Toque em "Run workflow" na página do GitHub que abriu. Esta página espera o resultado.'
+      : 'Ainda não vi o pedido no GitHub. Ele só conta depois de tocar em "Run workflow".';
+    else if (passou < 6 * 60) texto = `Pedido às ${hora(pedido)}. O Mac começa em até 1 min e pouco; a página recarrega sozinha quando o resultado sair.`;
+    else texto = 'O Mac parece desligado ou dormindo. O pedido fica guardado e a busca roda quando ele acordar.';
+    progresso({etapa: 'esperando', inicio: desde, estimado: ESTIMADO, texto});
+    if (pedido) {  // a página nova já está no ar?
+      try {
+        const html = await (await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'})).text();
+        const nova = new DOMParser().parseFromString(html, 'text/html').querySelector('.barra');
+        if (nova && nova.textContent !== atual) return location.reload();
+      } catch (err) {}
+    }
+    await pausa(10000);
+  }
+  acompanhando = false;
+  fimProgresso();
+  mostrarDig('Dig');
+}
+
+let local = false;
+lerEstado().then(e => {
+  local = true;
+  mostrarEstado(e);
+  if (e.rodando) acompanharLocal();
+}).catch(async () => {
+  if (!gatilho) return;
+  mostrarDig('Dig');
+  // um pedido feito depois desta página (de outro aparelho, ou antes de recarregar) ainda em curso?
+  try {
+    const t = await ultimoPedido();
+    if (t > feitaEm() + 60000 && Date.now() - t < 20 * 60 * 1000) acompanharOnline(t, t);
+  } catch (err) {}
+});
+// Token do GitHub (fine-grained, só "Actions: write" neste repositório), guardado
+// só neste aparelho (localStorage), nunca na página. Com ele o botão dispara o
+// workflow direto pela API; sem ele, abre a página do workflow no GitHub.
+const CHAVE_TOKEN = 'dig-token-github';
+const lerToken = () => { try { return localStorage.getItem(CHAVE_TOKEN) || ''; } catch (e) { return ''; } };
+const guardarToken = v => { try { v ? localStorage.setItem(CHAVE_TOKEN, v) : localStorage.removeItem(CHAVE_TOKEN); } catch (e) {} };
+async function pedirPelaApi(token) {
+  const r = await fetch(`https://api.github.com/repos/${gatilho}/actions/workflows/dig.yml/dispatches`, {
+    method: 'POST', body: JSON.stringify({ref: 'main'}),
+    headers: {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token},
+  });
+  return r.status;  // 204 = pedido registrado
+}
+async function cavarOnline() {
+  let token = lerToken();
+  if (!token) {
+    token = (prompt('Para o Dig disparar direto, cole aqui o token do GitHub (só uma vez neste aparelho).\n'
+      + 'Deixe em branco para abrir a página do GitHub e rodar o workflow por lá.') || '').trim();
+    if (!token) {
+      window.open(WORKFLOW, '_blank', 'noopener');
+      return acompanharOnline(Date.now());
+    }
+  }
+  mostrarDig('Chamando…', {ocupado: true});
+  let status = 0;
+  try { status = await pedirPelaApi(token); } catch (err) {}
+  if (status === 204) {
+    guardarToken(token);
+    return acompanharOnline(Date.now(), Date.now());
+  }
+  if (status === 401 || status === 403 || status === 404) {
+    guardarToken('');  // token vencido, apagado ou sem a permissão: pede outro no próximo toque
+    return mostrarDig('Falhou', {erro: true, dica: 'O GitHub recusou o token. Toque de novo para colar outro.'});
+  }
+  mostrarDig('Falhou', {erro: true, dica: 'Não consegui falar com o GitHub. Tente de novo.'});
+}
+dig.addEventListener('click', async () => {
+  if (!local) return cavarOnline();
+  mostrarDig('Cavando…', {ocupado: true});
+  try {
+    await fetch('dig', {method: 'POST', headers: {'X-Dig': '1'}});
+    await acompanharLocal();
+  } catch (err) { fimProgresso(); mostrarDig('Falhou', {erro: true}); }
+});
+</script>
+</body></html>
